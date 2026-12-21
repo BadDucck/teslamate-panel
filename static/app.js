@@ -5,7 +5,7 @@
     tr: {
       locale: 'tr-TR',
       pageTitle: 'TeslaMate · Araç Paneli',
-      developedBy: 'DUCKHOSTS tarafından geliştirildi',
+      panelSubtitle: 'TeslaMate Paneli',
       navOverview: 'Genel Bakış',
       navDrives: 'Sürüşler',
       navCharges: 'Şarjlar',
@@ -248,7 +248,7 @@
     en: {
       locale: 'en-US',
       pageTitle: 'TeslaMate · Vehicle Dashboard',
-      developedBy: 'Developed by DUCKHOSTS',
+      panelSubtitle: 'TeslaMate Panel',
       navOverview: 'Overview',
       navDrives: 'Drives',
       navCharges: 'Charges',
@@ -542,20 +542,20 @@
   function fmtDuration(mins) {
     if (mins == null || isNaN(mins)) return '—';
     const m = Math.round(mins);
-    const L = t();
-    if (m < 60) return `${m} ${L.minUnit}`;
+    const ui = t();
+    if (m < 60) return `${m} ${ui.minUnit}`;
     const h = Math.floor(m / 60);
     const r = m % 60;
-    return r ? `${h} ${L.hrUnit} ${r} ${L.minUnit}` : `${h} ${L.hrUnit}`;
+    return r ? `${h} ${ui.hrUnit} ${r} ${ui.minUnit}` : `${h} ${ui.hrUnit}`;
   }
   function fmtRelative(iso) {
     if (!iso) return '';
-    const L = t();
+    const ui = t();
     const secs = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
-    if (secs < 60) return L.justNow;
-    if (secs < 3600) return L.minAgo(Math.floor(secs / 60));
-    if (secs < 86400) return L.hrAgo(Math.floor(secs / 3600));
-    return L.dayAgo(Math.floor(secs / 86400));
+    if (secs < 60) return ui.justNow;
+    if (secs < 3600) return ui.minAgo(Math.floor(secs / 60));
+    if (secs < 86400) return ui.hrAgo(Math.floor(secs / 3600));
+    return ui.dayAgo(Math.floor(secs / 86400));
   }
   function fmtLoc(s) {
     return s && s.trim() ? s : t().unknownLocation;
@@ -578,21 +578,19 @@
   }
 
   function applyStaticI18n() {
-    const L = t();
+    const ui = t();
     document.documentElement.lang = state.lang;
-    document.title = L.pageTitle;
-    const hdrSub = document.getElementById('developedByHeader');
-    if (hdrSub) hdrSub.textContent = L.developedBy;
+    document.title = ui.pageTitle;
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       const key = el.dataset.i18n;
-      if (typeof L[key] === 'string') el.textContent = L[key];
+      if (typeof ui[key] === 'string') el.textContent = ui[key];
     });
     const rBtn = document.getElementById('refreshBtn');
-    if (rBtn) rBtn.title = L.refresh;
+    if (rBtn) rBtn.title = ui.refresh;
     const lmBtn = document.getElementById('logoutBtnMobile');
-    if (lmBtn) lmBtn.title = L.logout;
+    if (lmBtn) lmBtn.title = ui.logout;
     const dcBtn = document.getElementById('drawerClose');
-    if (dcBtn) dcBtn.title = L.close;
+    if (dcBtn) dcBtn.title = ui.close;
     document.querySelectorAll('#langSwitch .lang-btn').forEach((b) => {
       b.classList.toggle('active', b.dataset.lang === state.lang);
     });
@@ -725,8 +723,8 @@
   function createDarkMap(elId, center, zoom = 14) {
     const el = document.getElementById(elId);
     if (!el || !window.L) return null;
-    const map = L.map(el, { zoomControl: true, attributionControl: true }).setView(center, zoom);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const map = window.L.map(el, { zoomControl: true, attributionControl: true }).setView(center, zoom);
+    window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; OpenStreetMap',
     }).addTo(map);
@@ -769,9 +767,9 @@
 
   // ==================== TAB 1: OVERVIEW ====================
   async function renderOverview() {
-    const L = t();
+    const ui = t();
     const content = document.getElementById('mainContent');
-    content.innerHTML = `<div class="loading-state">${esc(L.loadingOverview)}</div>`;
+    content.innerHTML = `<div class="loading-state">${esc(ui.loadingOverview)}</div>`;
     const data = await api(`/api/overview?car_id=${state.carId}`);
     const car = currentCar();
     const lv = data.live;
@@ -786,19 +784,19 @@
     ].filter(Boolean).join(' · ');
 
     const chips = [];
-    if (lv.odometer_km != null) chips.push(`<span class="chip">${esc(L.odometer)} <strong>${fmtInt(lv.odometer_km)} km</strong></span>`);
-    if (lv.outside_temp != null) chips.push(`<span class="chip">${esc(L.outside)} <strong>${fmt1(lv.outside_temp)}°C</strong></span>`);
-    if (lv.inside_temp != null) chips.push(`<span class="chip">${esc(L.cabin)} <strong>${fmt1(lv.inside_temp)}°C</strong></span>`);
-    if (lv.locked != null) chips.push(`<span class="chip ${lv.locked ? 'good' : 'warn'}">${esc(lv.locked ? L.locked : L.unlocked)}</span>`);
-    if (lv.sentry_mode) chips.push(`<span class="chip info">${esc(L.sentryOn)}</span>`);
-    if (lv.is_climate_on) chips.push(`<span class="chip info">${esc(L.climateOn)}</span>`);
-    if (lv.plugged_in) chips.push(`<span class="chip good">${esc(L.pluggedIn)}</span>`);
-    if (lv.doors_open || lv.trunk_open || lv.frunk_open) chips.push(`<span class="chip warn">${esc(L.doorsOpen)}</span>`);
+    if (lv.odometer_km != null) chips.push(`<span class="chip">${esc(ui.odometer)} <strong>${fmtInt(lv.odometer_km)} km</strong></span>`);
+    if (lv.outside_temp != null) chips.push(`<span class="chip">${esc(ui.outside)} <strong>${fmt1(lv.outside_temp)}°C</strong></span>`);
+    if (lv.inside_temp != null) chips.push(`<span class="chip">${esc(ui.cabin)} <strong>${fmt1(lv.inside_temp)}°C</strong></span>`);
+    if (lv.locked != null) chips.push(`<span class="chip ${lv.locked ? 'good' : 'warn'}">${esc(lv.locked ? ui.locked : ui.unlocked)}</span>`);
+    if (lv.sentry_mode) chips.push(`<span class="chip info">${esc(ui.sentryOn)}</span>`);
+    if (lv.is_climate_on) chips.push(`<span class="chip info">${esc(ui.climateOn)}</span>`);
+    if (lv.plugged_in) chips.push(`<span class="chip good">${esc(ui.pluggedIn)}</span>`);
+    if (lv.doors_open || lv.trunk_open || lv.frunk_open) chips.push(`<span class="chip warn">${esc(ui.doorsOpen)}</span>`);
     if (lv.state === 'driving' && lv.speed_kmh != null) {
-      chips.push(`<span class="chip info">${esc(L.speed)} <strong>${lv.speed_kmh} ${L.speedUnit}</strong> · ${esc(L.power)} <strong>${lv.power_kw ?? 0} kW</strong></span>`);
+      chips.push(`<span class="chip info">${esc(ui.speed)} <strong>${lv.speed_kmh} ${ui.speedUnit}</strong> · ${esc(ui.power)} <strong>${lv.power_kw ?? 0} kW</strong></span>`);
     }
     if (lv.state === 'charging' && lv.charger_power_kw != null) {
-      chips.push(`<span class="chip good">${esc(L.chargePower)} <strong>${lv.charger_power_kw} kW</strong>${lv.time_to_full_charge ? ` · ${esc(L.remaining)} ${fmt1(lv.time_to_full_charge)} ${L.hrUnit}` : ''}</span>`);
+      chips.push(`<span class="chip good">${esc(ui.chargePower)} <strong>${lv.charger_power_kw} kW</strong>${lv.time_to_full_charge ? ` · ${esc(ui.remaining)} ${fmt1(lv.time_to_full_charge)} ${ui.hrUnit}` : ''}</span>`);
     }
 
     const limitPct = lv.charge_limit_soc != null ? Math.min(100, Math.max(0, lv.charge_limit_soc)) : null;
@@ -809,7 +807,7 @@
           <div class="hero-top">
             <div>
               <div class="hero-car-name">${esc(car?.name || 'Tesla')}</div>
-              <div class="hero-car-meta">${esc(modelText || L.vehicleSummary)}</div>
+              <div class="hero-car-meta">${esc(modelText || ui.vehicleSummary)}</div>
             </div>
             <div class="state-badge ${esc(lv.state)}" id="heroStateBadge">
               <span class="status-dot ${esc(lv.state)}"></span>
@@ -823,13 +821,13 @@
               <div>
                 <div class="soc-big num" id="heroSoc">${lv.battery_level != null ? lv.battery_level : '—'}<span class="soc-unit">%</span></div>
                 <div class="kpi-hint" style="margin-top:6px">
-                  ${limitPct != null ? esc(L.chargeLimit(limitPct)) : esc(L.currentBattery)}
-                  ${lv.usable_battery_level != null && lv.usable_battery_level !== lv.battery_level ? esc(L.usablePct(lv.usable_battery_level)) : ''}
+                  ${limitPct != null ? esc(ui.chargeLimit(limitPct)) : esc(ui.currentBattery)}
+                  ${lv.usable_battery_level != null && lv.usable_battery_level !== lv.battery_level ? esc(ui.usablePct(lv.usable_battery_level)) : ''}
                 </div>
               </div>
               <div class="range-big">
                 <div class="range-val num" id="heroRange">${lv.range_km != null ? `${fmtInt(lv.range_km)} km` : '—'}</div>
-                <div class="range-lbl">${esc(L.estRange)}</div>
+                <div class="range-lbl">${esc(ui.estRange)}</div>
               </div>
             </div>
             <div class="bat-bar-track" style="margin-top:14px">
@@ -844,64 +842,64 @@
         <div class="card" style="display:flex;flex-direction:column;justify-content:space-between">
           <div class="card-header" style="margin-bottom:10px">
             <div>
-              <div class="card-title">${esc(L.lastLocTpms)}</div>
-              <div class="card-sub">${esc(lv.location_name || (lv.latitude ? `${lv.latitude.toFixed(4)}, ${lv.longitude.toFixed(4)}` : L.noLocation))}</div>
+              <div class="card-title">${esc(ui.lastLocTpms)}</div>
+              <div class="card-sub">${esc(lv.location_name || (lv.latitude ? `${lv.latitude.toFixed(4)}, ${lv.longitude.toFixed(4)}` : ui.noLocation))}</div>
             </div>
-            ${lv.elevation != null ? `<span class="chip">${esc(L.altitudeM(fmtInt(lv.elevation)))}</span>` : ''}
+            ${lv.elevation != null ? `<span class="chip">${esc(ui.altitudeM(fmtInt(lv.elevation)))}</span>` : ''}
           </div>
           <div class="map-box" id="overviewMap" style="height:175px"></div>
           <div class="tpms-grid">
-            <div class="tpms-cell"><span class="tpms-pos">${esc(L.fl)}</span><span class="tpms-val">${lv.tpms_fl != null ? `${fmt2(lv.tpms_fl)} bar` : '—'}</span></div>
-            <div class="tpms-cell"><span class="tpms-pos">${esc(L.fr)}</span><span class="tpms-val">${lv.tpms_fr != null ? `${fmt2(lv.tpms_fr)} bar` : '—'}</span></div>
-            <div class="tpms-cell"><span class="tpms-pos">${esc(L.rl)}</span><span class="tpms-val">${lv.tpms_rl != null ? `${fmt2(lv.tpms_rl)} bar` : '—'}</span></div>
-            <div class="tpms-cell"><span class="tpms-pos">${esc(L.rr)}</span><span class="tpms-val">${lv.tpms_rr != null ? `${fmt2(lv.tpms_rr)} bar` : '—'}</span></div>
+            <div class="tpms-cell"><span class="tpms-pos">${esc(ui.fl)}</span><span class="tpms-val">${lv.tpms_fl != null ? `${fmt2(lv.tpms_fl)} bar` : '—'}</span></div>
+            <div class="tpms-cell"><span class="tpms-pos">${esc(ui.fr)}</span><span class="tpms-val">${lv.tpms_fr != null ? `${fmt2(lv.tpms_fr)} bar` : '—'}</span></div>
+            <div class="tpms-cell"><span class="tpms-pos">${esc(ui.rl)}</span><span class="tpms-val">${lv.tpms_rl != null ? `${fmt2(lv.tpms_rl)} bar` : '—'}</span></div>
+            <div class="tpms-cell"><span class="tpms-pos">${esc(ui.rr)}</span><span class="tpms-val">${lv.tpms_rr != null ? `${fmt2(lv.tpms_rr)} bar` : '—'}</span></div>
           </div>
         </div>
       </div>
 
       <div class="grid-4" style="margin-bottom:16px">
         <div class="kpi-card">
-          <div class="kpi-label">${esc(L.kpiTotalDist)}</div>
+          <div class="kpi-label">${esc(ui.kpiTotalDist)}</div>
           <div class="kpi-value">${fmtInt(k.total_distance_km)} km</div>
-          <div class="kpi-hint">${esc(L.kpiDrivesCount(fmtInt(k.total_drives), fmtInt(k.last_30d_km)))}</div>
+          <div class="kpi-hint">${esc(ui.kpiDrivesCount(fmtInt(k.total_drives), fmtInt(k.last_30d_km)))}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">${esc(L.kpiAvgCons)}</div>
+          <div class="kpi-label">${esc(ui.kpiAvgCons)}</div>
           <div class="kpi-value">${k.avg_consumption_wh_km != null ? `${fmtInt(k.avg_consumption_wh_km)} Wh/km` : '—'}</div>
-          <div class="kpi-hint">${k.avg_consumption_wh_km != null ? esc(L.kpiPer100(fmt1(k.avg_consumption_wh_km / 10))) : esc(L.kpiNetCons)}</div>
+          <div class="kpi-hint">${k.avg_consumption_wh_km != null ? esc(ui.kpiPer100(fmt1(k.avg_consumption_wh_km / 10))) : esc(ui.kpiNetCons)}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">${esc(L.kpiBatHealth)}</div>
+          <div class="kpi-label">${esc(ui.kpiBatHealth)}</div>
           <div class="kpi-value" style="color:${k.battery_health_pct >= 90 ? 'var(--green)' : 'var(--amber)'}">${k.battery_health_pct != null ? `${fmt1(k.battery_health_pct)}%` : '—'}</div>
-          <div class="kpi-hint">${k.estimated_capacity_kwh != null ? esc(L.kpiBatSub(fmt1(k.estimated_capacity_kwh), fmtInt(k.full_range_km))) : esc(L.kpiBatNeedMore)}</div>
+          <div class="kpi-hint">${k.estimated_capacity_kwh != null ? esc(ui.kpiBatSub(fmt1(k.estimated_capacity_kwh), fmtInt(k.full_range_km))) : esc(ui.kpiBatNeedMore)}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">${esc(L.kpiTotalCharge)}</div>
+          <div class="kpi-label">${esc(ui.kpiTotalCharge)}</div>
           <div class="kpi-value">${fmtInt(k.total_energy_added_kwh)} kWh</div>
-          <div class="kpi-hint">${esc(L.kpiChargeSub(fmtInt(k.total_charges), k.charging_efficiency_pct != null ? fmt1(k.charging_efficiency_pct) : null))}</div>
+          <div class="kpi-hint">${esc(ui.kpiChargeSub(fmtInt(k.total_charges), k.charging_efficiency_pct != null ? fmt1(k.charging_efficiency_pct) : null))}</div>
         </div>
       </div>
 
       <div class="card" style="margin-bottom:16px">
         <div class="card-header">
           <div>
-            <div class="card-title">${esc(L.soc7dTitle)}</div>
-            <div class="card-sub">${esc(L.soc7dSub)}</div>
+            <div class="card-title">${esc(ui.soc7dTitle)}</div>
+            <div class="card-sub">${esc(ui.soc7dSub)}</div>
           </div>
         </div>
         ${data.soc_history_7d.length > 0
           ? '<div class="chart-wrap sm"><canvas id="soc7dChart"></canvas></div>'
-          : `<div class="empty-state" style="padding:28px 16px">${esc(L.soc7dEmpty)}</div>`}
+          : `<div class="empty-state" style="padding:28px 16px">${esc(ui.soc7dEmpty)}</div>`}
       </div>
 
       <div class="grid-2">
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">${esc(L.recentDrives)}</div>
-              <div class="card-sub">${esc(L.recentDrivesSub)}</div>
+              <div class="card-title">${esc(ui.recentDrives)}</div>
+              <div class="card-sub">${esc(ui.recentDrivesSub)}</div>
             </div>
-            <button class="link-btn" id="gotoDrivesBtn">${esc(L.viewAll)}</button>
+            <button class="link-btn" id="gotoDrivesBtn">${esc(ui.viewAll)}</button>
           </div>
           <div class="data-list" id="recentDrivesList"></div>
         </div>
@@ -909,10 +907,10 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">${esc(L.recentCharges)}</div>
-              <div class="card-sub">${esc(L.recentChargesSub)}</div>
+              <div class="card-title">${esc(ui.recentCharges)}</div>
+              <div class="card-sub">${esc(ui.recentChargesSub)}</div>
             </div>
-            <button class="link-btn" id="gotoChargesBtn">${esc(L.viewAll)}</button>
+            <button class="link-btn" id="gotoChargesBtn">${esc(ui.viewAll)}</button>
           </div>
           <div class="data-list" id="recentChargesList"></div>
         </div>
@@ -922,7 +920,7 @@
     if (lv.latitude != null && lv.longitude != null) {
       const map = createDarkMap('overviewMap', [lv.latitude, lv.longitude], 14);
       if (map) {
-        L.circleMarker([lv.latitude, lv.longitude], {
+        window.L.circleMarker([lv.latitude, lv.longitude], {
           radius: 8, color: '#FFFFFF', weight: 2.5,
           fillColor: lv.state === 'driving' ? '#38BDF8' : '#10B981', fillOpacity: 1,
         }).addTo(map);
@@ -941,7 +939,7 @@
           data: {
             labels: data.soc_history_7d.map((p) => `${fmtDate(p.t).slice(0, 5)} ${fmtTime(p.t)}`),
             datasets: [{
-              label: L.colBat,
+              label: ui.colBat,
               data: data.soc_history_7d.map((p) => p.soc),
               borderColor: '#10B981',
               backgroundColor: grad,
@@ -964,7 +962,7 @@
                   title: (items) => fmtDateTime(data.soc_history_7d[items[0].dataIndex].t),
                   label: (item) => {
                     const p = data.soc_history_7d[item.dataIndex];
-                    return L.ttBatteryRange(p.soc, p.range_km != null ? fmtInt(p.range_km) : null);
+                    return ui.ttBatteryRange(p.soc, p.range_km != null ? fmtInt(p.range_km) : null);
                   },
                 },
               },
@@ -992,7 +990,7 @@
             </div>
           </div>
         `).join('')
-      : `<div class="empty-state">${esc(L.noDrives)}</div>`;
+      : `<div class="empty-state">${esc(ui.noDrives)}</div>`;
 
     rdEl.querySelectorAll('[data-drive-id]').forEach((row) =>
       row.addEventListener('click', () => openDriveDetail(Number(row.dataset.driveId)))
@@ -1015,7 +1013,7 @@
             </div>
           </div>
         `).join('')
-      : `<div class="empty-state">${esc(L.noCharges)}</div>`;
+      : `<div class="empty-state">${esc(ui.noCharges)}</div>`;
 
     rcEl.querySelectorAll('[data-charge-id]').forEach((row) =>
       row.addEventListener('click', () => openChargeDetail(Number(row.dataset.chargeId)))
@@ -1027,12 +1025,12 @@
 
   // ==================== TAB 2: DRIVES ====================
   async function renderDrives(append = false) {
-    const L = t();
+    const ui = t();
     const content = document.getElementById('mainContent');
     if (!append) {
       state.drivesOffset = 0;
       state.drivesItems = [];
-      content.innerHTML = `<div class="loading-state">${esc(L.loadingDrives)}</div>`;
+      content.innerHTML = `<div class="loading-state">${esc(ui.loadingDrives)}</div>`;
     }
 
     const params = new URLSearchParams({
@@ -1052,48 +1050,48 @@
     content.innerHTML = `
       <div class="page-head">
         <div>
-          <h1 class="page-title">${esc(L.drivesTitle)}</h1>
-          <p class="page-desc">${esc(L.drivesDesc)}</p>
+          <h1 class="page-title">${esc(ui.drivesTitle)}</h1>
+          <p class="page-desc">${esc(ui.drivesDesc)}</p>
         </div>
         <div class="filter-bar">
           <div class="seg-group" id="drivesPeriod">
-            ${periodKeys.map((d) => `<button class="seg-btn ${state.drivesDays === d ? 'active' : ''}" data-days="${d}">${esc(L.periods[d])}</button>`).join('')}
+            ${periodKeys.map((d) => `<button class="seg-btn ${state.drivesDays === d ? 'active' : ''}" data-days="${d}">${esc(ui.periods[d])}</button>`).join('')}
           </div>
-          <input class="search-input" id="drivesSearch" type="search" placeholder="${esc(L.searchPlaceholder)}" value="${esc(state.drivesQuery)}">
+          <input class="search-input" id="drivesSearch" type="search" placeholder="${esc(ui.searchPlaceholder)}" value="${esc(state.drivesQuery)}">
         </div>
       </div>
 
       <div class="grid-4" style="margin-bottom:18px">
         <div class="kpi-card">
-          <div class="kpi-label">${esc(L.kpiTotalDist)}</div>
+          <div class="kpi-label">${esc(ui.kpiTotalDist)}</div>
           <div class="kpi-value">${fmt1(s.total_km)} km</div>
           <div class="kpi-hint">${fmtInt(s.count)} ${state.lang === 'tr' ? 'sürüş' : 'drives'} · ${fmtDuration(s.total_min)}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">${esc(L.kpiAvgCons)}</div>
+          <div class="kpi-label">${esc(ui.kpiAvgCons)}</div>
           <div class="kpi-value">${s.avg_wh_per_km != null ? `${fmtInt(s.avg_wh_per_km)} Wh/km` : '—'}</div>
-          <div class="kpi-hint">${esc(L.drivesEnergySub(fmt1(s.energy_kwh)))}</div>
+          <div class="kpi-hint">${esc(ui.drivesEnergySub(fmt1(s.energy_kwh)))}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">${esc(L.avgSpeed)}</div>
-          <div class="kpi-value">${s.avg_speed_kmh != null ? `${fmtInt(s.avg_speed_kmh)} ${L.speedUnit}` : '—'}</div>
-          <div class="kpi-hint">${esc(L.avgSpeedSub)}</div>
+          <div class="kpi-label">${esc(ui.avgSpeed)}</div>
+          <div class="kpi-value">${s.avg_speed_kmh != null ? `${fmtInt(s.avg_speed_kmh)} ${ui.speedUnit}` : '—'}</div>
+          <div class="kpi-hint">${esc(ui.avgSpeedSub)}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">${esc(L.maxSpeed)}</div>
-          <div class="kpi-value">${s.max_speed_kmh != null ? `${s.max_speed_kmh} ${L.speedUnit}` : '—'}</div>
-          <div class="kpi-hint">${esc(L.maxSpeedSub)}</div>
+          <div class="kpi-label">${esc(ui.maxSpeed)}</div>
+          <div class="kpi-value">${s.max_speed_kmh != null ? `${s.max_speed_kmh} ${ui.speedUnit}` : '—'}</div>
+          <div class="kpi-hint">${esc(ui.maxSpeedSub)}</div>
         </div>
       </div>
 
       <div class="card">
         <div class="list-head drive-row">
-          <div>${esc(L.colDate)}</div>
-          <div>${esc(L.colRoute)}</div>
-          <div class="cell-right">${esc(L.colDist)}</div>
-          <div class="cell-right">${esc(L.colDur)}</div>
-          <div class="cell-right">${esc(L.colBat)}</div>
-          <div class="cell-right">${esc(L.colCons)}</div>
+          <div>${esc(ui.colDate)}</div>
+          <div>${esc(ui.colRoute)}</div>
+          <div class="cell-right">${esc(ui.colDist)}</div>
+          <div class="cell-right">${esc(ui.colDur)}</div>
+          <div class="cell-right">${esc(ui.colBat)}</div>
+          <div class="cell-right">${esc(ui.colCons)}</div>
         </div>
         <div class="data-list" id="drivesList">
           ${state.drivesItems.length ? state.drivesItems.map((d) => `
@@ -1123,9 +1121,9 @@
                 <div class="cell-muted">${d.energy_kwh != null ? `${fmt1(d.energy_kwh)} kWh` : ''}</div>
               </div>
             </div>
-          `).join('') : `<div class="empty-state">${esc(L.noDrivesMatch)}${state.drivesDays > 0 ? `<br><button class="load-more-btn" id="showAllDrivesBtn" style="max-width:240px;margin:14px auto 0">${esc(L.showAllTime)}</button>` : ''}</div>`}
+          `).join('') : `<div class="empty-state">${esc(ui.noDrivesMatch)}${state.drivesDays > 0 ? `<br><button class="load-more-btn" id="showAllDrivesBtn" style="max-width:240px;margin:14px auto 0">${esc(ui.showAllTime)}</button>` : ''}</div>`}
         </div>
-        ${data.drives.length >= 50 ? `<button class="load-more-btn" id="loadMoreDrives">${esc(L.loadMoreDrives)}</button>` : ''}
+        ${data.drives.length >= 50 ? `<button class="load-more-btn" id="loadMoreDrives">${esc(ui.loadMoreDrives)}</button>` : ''}
       </div>
     `;
 
@@ -1168,15 +1166,15 @@
 
   // ==================== DRIVE DETAIL MODAL ====================
   async function openDriveDetail(driveId) {
-    const L = t();
-    openDrawer(L.driveDetailEyebrow, L.loading);
+    const ui = t();
+    openDrawer(ui.driveDetailEyebrow, ui.loading);
     const body = document.getElementById('drawerBody');
-    body.innerHTML = `<div class="loading-state">${esc(L.loadingDriveDetail)}</div>`;
+    body.innerHTML = `<div class="loading-state">${esc(ui.loadingDriveDetail)}</div>`;
 
     try {
       const data = await api(`/api/drives/${driveId}`);
       const d = data.drive;
-      document.getElementById('drawerEyebrow').textContent = L.driveNumber(d.id, fmtDateTime(d.start_date));
+      document.getElementById('drawerEyebrow').textContent = ui.driveNumber(d.id, fmtDateTime(d.start_date));
       document.getElementById('drawerTitle').textContent = `${fmtLoc(d.start_address)} → ${fmtLoc(d.end_address)}`;
 
       body.innerHTML = `
@@ -1186,32 +1184,32 @@
           <div class="stack" style="gap:12px;justify-content:space-between">
             <div class="modal-kpi-2x2">
               <div class="kpi-card">
-                <div class="kpi-label">${esc(L.distDur)}</div>
+                <div class="kpi-label">${esc(ui.distDur)}</div>
                 <div class="kpi-value" style="font-size:21px">${fmt1(d.distance_km)} km</div>
                 <div class="kpi-hint">${fmtDuration(d.duration_min)}</div>
               </div>
               <div class="kpi-card">
-                <div class="kpi-label">${esc(L.batUsage)}</div>
+                <div class="kpi-label">${esc(ui.batUsage)}</div>
                 <div class="kpi-value" style="font-size:21px">${d.start_battery != null ? `${d.start_battery}% → ${d.end_battery}%` : '—'}</div>
-                <div class="kpi-hint">${d.energy_kwh != null ? esc(L.energyUsed(fmt2(d.energy_kwh))) : ''}</div>
+                <div class="kpi-hint">${d.energy_kwh != null ? esc(ui.energyUsed(fmt2(d.energy_kwh))) : ''}</div>
               </div>
               <div class="kpi-card">
-                <div class="kpi-label">${esc(L.efficiency)}</div>
+                <div class="kpi-label">${esc(ui.efficiency)}</div>
                 <div class="kpi-value" style="font-size:21px">${d.consumption_wh_km != null ? `${fmtInt(d.consumption_wh_km)} Wh/km` : '—'}</div>
-                <div class="kpi-hint">${data.regen_kwh != null ? esc(L.regenHint(fmt2(data.regen_kwh))) : esc(L.kpiNetCons)}</div>
+                <div class="kpi-hint">${data.regen_kwh != null ? esc(ui.regenHint(fmt2(data.regen_kwh))) : esc(ui.kpiNetCons)}</div>
               </div>
               <div class="kpi-card">
-                <div class="kpi-label">${esc(L.speedAvgMax)}</div>
+                <div class="kpi-label">${esc(ui.speedAvgMax)}</div>
                 <div class="kpi-value" style="font-size:21px">${d.avg_speed_kmh != null ? fmtInt(d.avg_speed_kmh) : '—'} / ${d.max_speed_kmh ?? '—'}</div>
-                <div class="kpi-hint">${esc(L.maxPowerHint(d.max_power_kw ?? '—'))}</div>
+                <div class="kpi-hint">${esc(ui.maxPowerHint(d.max_power_kw ?? '—'))}</div>
               </div>
             </div>
 
             <div class="chips-row">
-              ${data.start_km != null ? `<span class="chip">${esc(L.odometer)} <strong>${fmtInt(data.start_km)} → ${fmtInt(data.end_km)} km</strong></span>` : ''}
-              ${d.outside_temp != null ? `<span class="chip">${esc(L.outsideTemp)} <strong>${fmt1(d.outside_temp)}°C</strong></span>` : ''}
-              ${data.inside_temp_avg != null ? `<span class="chip">${esc(L.cabinAvg)} <strong>${fmt1(data.inside_temp_avg)}°C</strong></span>` : ''}
-              ${d.ascent_m != null ? `<span class="chip">${L.ascentDescent(d.ascent_m, d.descent_m ?? 0)}</span>` : ''}
+              ${data.start_km != null ? `<span class="chip">${esc(ui.odometer)} <strong>${fmtInt(data.start_km)} → ${fmtInt(data.end_km)} km</strong></span>` : ''}
+              ${d.outside_temp != null ? `<span class="chip">${esc(ui.outsideTemp)} <strong>${fmt1(d.outside_temp)}°C</strong></span>` : ''}
+              ${data.inside_temp_avg != null ? `<span class="chip">${esc(ui.cabinAvg)} <strong>${fmt1(data.inside_temp_avg)}°C</strong></span>` : ''}
+              ${d.ascent_m != null ? `<span class="chip">${ui.ascentDescent(d.ascent_m, d.descent_m ?? 0)}</span>` : ''}
             </div>
           </div>
         </div>
@@ -1219,19 +1217,19 @@
         <div class="card">
           <div class="card-header" style="flex-wrap:wrap;gap:10px">
             <div>
-              <div class="card-title">${esc(L.speedPowerTitle)}</div>
+              <div class="card-title">${esc(ui.speedPowerTitle)}</div>
               <div class="chart-legend-row" style="margin-top:5px">
-                <span class="legend-key"><span class="legend-line" style="background:#38BDF8"></span>${esc(L.legendSpeed)}</span>
-                <span class="legend-key"><span class="legend-swatch" style="background:rgba(245,158,11,0.75)"></span>${esc(L.legendPowerPos)}</span>
-                <span class="legend-key"><span class="legend-swatch" style="background:rgba(16,185,129,0.8)"></span>${esc(L.legendPowerNeg)}</span>
+                <span class="legend-key"><span class="legend-line" style="background:#38BDF8"></span>${esc(ui.legendSpeed)}</span>
+                <span class="legend-key"><span class="legend-swatch" style="background:rgba(245,158,11,0.75)"></span>${esc(ui.legendPowerPos)}</span>
+                <span class="legend-key"><span class="legend-swatch" style="background:rgba(16,185,129,0.8)"></span>${esc(ui.legendPowerNeg)}</span>
               </div>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <div class="live-readout" id="driveHoverReadout">${esc(L.hoverChartHint)}</div>
+              <div class="live-readout" id="driveHoverReadout">${esc(ui.hoverChartHint)}</div>
               <div class="seg-group" id="spModeToggle">
-                <button class="seg-btn active" data-sp="both">${esc(L.modeBoth)}</button>
-                <button class="seg-btn" data-sp="speed">${esc(L.modeSpeed)}</button>
-                <button class="seg-btn" data-sp="power">${esc(L.modePower)}</button>
+                <button class="seg-btn active" data-sp="both">${esc(ui.modeBoth)}</button>
+                <button class="seg-btn" data-sp="speed">${esc(ui.modeSpeed)}</button>
+                <button class="seg-btn" data-sp="power">${esc(ui.modePower)}</button>
               </div>
             </div>
           </div>
@@ -1241,8 +1239,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">${esc(L.socElevTitle)}</div>
-              <div class="card-sub">${esc(L.socElevSub)}</div>
+              <div class="card-title">${esc(ui.socElevTitle)}</div>
+              <div class="card-sub">${esc(ui.socElevSub)}</div>
             </div>
           </div>
           <div class="chart-wrap sm"><canvas id="driveSocElevChart"></canvas></div>
@@ -1255,12 +1253,12 @@
         const coords = data.points.map((p) => [p.lat, p.lng]);
         driveMap = createDarkMap('driveDetailMap', coords[0], 13);
         if (driveMap) {
-          const poly = L.polyline(coords, { color: '#38BDF8', weight: 3.5, opacity: 0.95 }).addTo(driveMap);
-          L.circleMarker(coords[0], { radius: 7, color: '#000', weight: 2, fillColor: '#10B981', fillOpacity: 1 })
-            .bindTooltip(L.pinStart).addTo(driveMap);
-          L.circleMarker(coords[coords.length - 1], { radius: 7, color: '#000', weight: 2, fillColor: '#FFFFFF', fillOpacity: 1 })
-            .bindTooltip(L.pinEnd).addTo(driveMap);
-          hoverMarker = L.circleMarker(coords[0], {
+          const poly = window.L.polyline(coords, { color: '#38BDF8', weight: 3.5, opacity: 0.95 }).addTo(driveMap);
+          window.L.circleMarker(coords[0], { radius: 7, color: '#000', weight: 2, fillColor: '#10B981', fillOpacity: 1 })
+            .bindTooltip(ui.pinStart).addTo(driveMap);
+          window.L.circleMarker(coords[coords.length - 1], { radius: 7, color: '#000', weight: 2, fillColor: '#FFFFFF', fillOpacity: 1 })
+            .bindTooltip(ui.pinEnd).addTo(driveMap);
+          hoverMarker = window.L.circleMarker(coords[0], {
             radius: 7, color: '#FFFFFF', weight: 2.5, fillColor: '#F59E0B', fillOpacity: 1,
           });
           driveMap.fitBounds(poly.getBounds(), { padding: [26, 26] });
@@ -1277,7 +1275,7 @@
         const syncHoverPoint = (idx) => {
           if (idx == null || !pts[idx]) {
             if (hoverMarker && driveMap && driveMap.hasLayer(hoverMarker)) driveMap.removeLayer(hoverMarker);
-            if (readoutEl) readoutEl.textContent = L.hoverChartHint;
+            if (readoutEl) readoutEl.textContent = ui.hoverChartHint;
             return;
           }
           const pt = pts[idx];
@@ -1288,7 +1286,7 @@
           if (readoutEl) {
             const pwr = pt.power;
             const pwrTxt = pwr == null ? '—' : pwr < 0 ? `<span style="color:var(--green)">${pwr} kW</span>` : `<span style="color:var(--amber)">+${pwr} kW</span>`;
-            readoutEl.innerHTML = `${fmtTime(pt.t)} · <strong>${pt.speed ?? 0} ${L.speedUnit}</strong> · ${pwrTxt}${pt.soc != null ? ` · ${pt.soc}%` : ''}`;
+            readoutEl.innerHTML = `${fmtTime(pt.t)} · <strong>${pt.speed ?? 0} ${ui.speedUnit}</strong> · ${pwrTxt}${pt.soc != null ? ` · ${pt.soc}%` : ''}`;
           }
         };
 
@@ -1311,7 +1309,7 @@
             datasets: [
               {
                 type: 'line',
-                label: L.speed,
+                label: ui.speed,
                 data: pts.map((p) => p.speed),
                 borderColor: '#38BDF8',
                 backgroundColor: 'rgba(56,189,248,0.06)',
@@ -1326,7 +1324,7 @@
               },
               {
                 type: 'bar',
-                label: L.power,
+                label: ui.power,
                 data: pts.map((p) => p.power),
                 backgroundColor: powerColors,
                 hoverBackgroundColor: powerHoverColors,
@@ -1349,14 +1347,14 @@
               tmCrosshair: { zeroLineAxis: 'y1' },
               tooltip: {
                 callbacks: {
-                  title: (items) => `${L.timePrefix} ${fmtTime(pts[items[0].dataIndex].t)}`,
+                  title: (items) => `${ui.timePrefix} ${fmtTime(pts[items[0].dataIndex].t)}`,
                   label: (item) => {
                     const v = item.parsed.y;
                     if (v == null) return null;
-                    if (item.dataset.yAxisID === 'y') return L.ttSpeed(v);
-                    if (v < 0) return L.ttRegen(v);
-                    if (v > 0) return L.ttDrivePower(v);
-                    return L.ttZeroPower;
+                    if (item.dataset.yAxisID === 'y') return ui.ttSpeed(v);
+                    if (v < 0) return ui.ttRegen(v);
+                    if (v > 0) return ui.ttDrivePower(v);
+                    return ui.ttZeroPower;
                   },
                 },
               },
@@ -1366,7 +1364,7 @@
                 position: 'left',
                 beginAtZero: true,
                 suggestedMax: Math.ceil((maxSpd + 10) / 10) * 10,
-                ticks: { color: '#7DD3FC', callback: (v) => `${v} ${L.speedUnit}` },
+                ticks: { color: '#7DD3FC', callback: (v) => `${v} ${ui.speedUnit}` },
               },
               y1: {
                 position: 'right',
@@ -1400,7 +1398,7 @@
             labels,
             datasets: [
               {
-                label: L.colBat,
+                label: ui.colBat,
                 data: pts.map((p) => p.soc),
                 borderColor: '#10B981',
                 pointBackgroundColor: '#10B981',
@@ -1433,11 +1431,11 @@
             plugins: {
               tooltip: {
                 callbacks: {
-                  title: (items) => `${L.timePrefix} ${fmtTime(pts[items[0].dataIndex].t)}`,
+                  title: (items) => `${ui.timePrefix} ${fmtTime(pts[items[0].dataIndex].t)}`,
                   label: (item) => {
                     const v = item.parsed.y;
                     if (v == null) return null;
-                    return item.dataset.yAxisID === 'y' ? L.ttBattery(v) : L.ttElevation(fmtInt(v));
+                    return item.dataset.yAxisID === 'y' ? ui.ttBattery(v) : ui.ttElevation(fmtInt(v));
                   },
                 },
               },
@@ -1453,18 +1451,18 @@
         document.getElementById('driveSocElevChart')?.addEventListener('mouseleave', () => syncHoverPoint(null));
       }
     } catch (e) {
-      body.innerHTML = `<div class="empty-state">${esc(L.driveDetailErr)}: ${esc(e.message)}</div>`;
+      body.innerHTML = `<div class="empty-state">${esc(ui.driveDetailErr)}: ${esc(e.message)}</div>`;
     }
   }
 
   // ==================== TAB 3: CHARGES ====================
   async function renderCharges(append = false) {
-    const L = t();
+    const ui = t();
     const content = document.getElementById('mainContent');
     if (!append) {
       state.chargesOffset = 0;
       state.chargesItems = [];
-      content.innerHTML = `<div class="loading-state">${esc(L.loadingCharges)}</div>`;
+      content.innerHTML = `<div class="loading-state">${esc(ui.loadingCharges)}</div>`;
     }
 
     const params = new URLSearchParams({
@@ -1483,17 +1481,17 @@
     const dcPct = totalAcDc > 0 ? (s.dc_kwh / totalAcDc) * 100 : 0;
 
     const periodKeys = [30, 90, 365, 0];
-    const typeBtns = [['all', L.allTypes], ['AC', 'AC'], ['DC', 'DC']];
+    const typeBtns = [['all', ui.allTypes], ['AC', 'AC'], ['DC', 'DC']];
 
     content.innerHTML = `
       <div class="page-head">
         <div>
-          <h1 class="page-title">${esc(L.chargesTitle)}</h1>
-          <p class="page-desc">${esc(L.chargesDesc)}</p>
+          <h1 class="page-title">${esc(ui.chargesTitle)}</h1>
+          <p class="page-desc">${esc(ui.chargesDesc)}</p>
         </div>
         <div class="filter-bar">
           <div class="seg-group" id="chargesPeriod">
-            ${periodKeys.map((d) => `<button class="seg-btn ${state.chargesDays === d ? 'active' : ''}" data-days="${d}">${esc(L.periods[d])}</button>`).join('')}
+            ${periodKeys.map((d) => `<button class="seg-btn ${state.chargesDays === d ? 'active' : ''}" data-days="${d}">${esc(ui.periods[d])}</button>`).join('')}
           </div>
           <div class="seg-group" id="chargesType">
             ${typeBtns.map(([tp, lbl]) => `<button class="seg-btn ${state.chargesType === tp ? 'active' : ''}" data-type="${tp}">${esc(lbl)}</button>`).join('')}
@@ -1503,36 +1501,36 @@
 
       <div class="grid-4" style="margin-bottom:16px">
         <div class="kpi-card">
-          <div class="kpi-label">${esc(L.energyAdded)}</div>
+          <div class="kpi-label">${esc(ui.energyAdded)}</div>
           <div class="kpi-value" style="color:var(--green)">${fmt1(s.added_kwh)} kWh</div>
-          <div class="kpi-hint">${esc(L.chargesDurSub(fmtInt(s.count), fmtDuration(s.total_duration_min)))}</div>
+          <div class="kpi-hint">${esc(ui.chargesDurSub(fmtInt(s.count), fmtDuration(s.total_duration_min)))}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">${esc(L.energyGrid)}</div>
+          <div class="kpi-label">${esc(ui.energyGrid)}</div>
           <div class="kpi-value">${fmt1(s.used_kwh)} kWh</div>
-          <div class="kpi-hint">${s.efficiency_pct != null ? esc(L.chargeEffHint(fmt1(s.efficiency_pct))) : esc(L.measuredEnergy)}</div>
+          <div class="kpi-hint">${s.efficiency_pct != null ? esc(ui.chargeEffHint(fmt1(s.efficiency_pct))) : esc(ui.measuredEnergy)}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">${esc(L.acdcRatio)}</div>
+          <div class="kpi-label">${esc(ui.acdcRatio)}</div>
           <div class="kpi-value">${fmtInt(acPct)}% / ${fmtInt(dcPct)}%</div>
           <div class="acdc-bar"><div class="acdc-ac" style="width:${acPct}%"></div><div class="acdc-dc" style="width:${dcPct}%"></div></div>
           <div class="kpi-hint">AC: ${fmtInt(s.ac_kwh)} kWh (${s.ac_count}) · DC: ${fmtInt(s.dc_kwh)} kWh (${s.dc_count})</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">${esc(L.totalCost)}</div>
+          <div class="kpi-label">${esc(ui.totalCost)}</div>
           <div class="kpi-value">${s.total_cost > 0 ? fmt1(s.total_cost) : '—'}</div>
-          <div class="kpi-hint">${s.avg_cost_per_kwh != null ? esc(L.avgCostKwh(fmt2(s.avg_cost_per_kwh))) : esc(L.noCostHint)}</div>
+          <div class="kpi-hint">${s.avg_cost_per_kwh != null ? esc(ui.avgCostKwh(fmt2(s.avg_cost_per_kwh))) : esc(ui.noCostHint)}</div>
         </div>
       </div>
 
       <div class="card">
         <div class="list-head charge-row">
-          <div>${esc(L.colDate)}</div>
-          <div>${esc(L.colLoc)}</div>
-          <div>${esc(L.colType)}</div>
-          <div class="cell-right">${esc(L.colBat)}</div>
-          <div class="cell-right">${esc(L.colEnergy)}</div>
-          <div class="cell-right">${esc(L.colDurPower)}</div>
+          <div>${esc(ui.colDate)}</div>
+          <div>${esc(ui.colLoc)}</div>
+          <div>${esc(ui.colType)}</div>
+          <div class="cell-right">${esc(ui.colBat)}</div>
+          <div class="cell-right">${esc(ui.colEnergy)}</div>
+          <div class="cell-right">${esc(ui.colDurPower)}</div>
         </div>
         <div class="data-list" id="chargesList">
           ${state.chargesItems.length ? state.chargesItems.map((c) => `
@@ -1543,7 +1541,7 @@
               </div>
               <div class="route-cell">
                 <div class="route-line">${esc(fmtLoc(c.location))}</div>
-                <div class="route-sub">${c.range_added_km != null ? esc(L.rangeAdded(fmtInt(c.range_added_km))) : ''}${c.cost != null ? ` · ${fmt1(c.cost)}` : ''}</div>
+                <div class="route-sub">${c.range_added_km != null ? esc(ui.rangeAdded(fmtInt(c.range_added_km))) : ''}${c.cost != null ? ` · ${fmt1(c.cost)}` : ''}</div>
               </div>
               <div><span class="badge ${c.charge_type === 'DC' ? 'badge-dc' : 'badge-ac'}">${esc(c.charge_type)}</span></div>
               <div class="cell-right">
@@ -1552,16 +1550,16 @@
               </div>
               <div class="cell-right">
                 <div class="cell-strong" style="color:var(--green)">+${fmt1(c.energy_added_kwh)} kWh</div>
-                <div class="cell-muted">${c.efficiency_pct != null ? esc(L.effShort(fmtInt(c.efficiency_pct))) : ''}</div>
+                <div class="cell-muted">${c.efficiency_pct != null ? esc(ui.effShort(fmtInt(c.efficiency_pct))) : ''}</div>
               </div>
               <div class="cell-right">
                 <div class="cell-strong">${fmtDuration(c.duration_min)}</div>
                 <div class="cell-muted">${c.avg_power_kw != null ? `${fmt1(c.avg_power_kw)} kW` : ''}</div>
               </div>
             </div>
-          `).join('') : `<div class="empty-state">${esc(L.noChargesMatch)}${state.chargesDays > 0 ? `<br><button class="load-more-btn" id="showAllChargesBtn" style="max-width:240px;margin:14px auto 0">${esc(L.showAllTime)}</button>` : ''}</div>`}
+          `).join('') : `<div class="empty-state">${esc(ui.noChargesMatch)}${state.chargesDays > 0 ? `<br><button class="load-more-btn" id="showAllChargesBtn" style="max-width:240px;margin:14px auto 0">${esc(ui.showAllTime)}</button>` : ''}</div>`}
         </div>
-        ${data.charges.length >= 50 ? `<button class="load-more-btn" id="loadMoreCharges">${esc(L.loadMoreCharges)}</button>` : ''}
+        ${data.charges.length >= 50 ? `<button class="load-more-btn" id="loadMoreCharges">${esc(ui.loadMoreCharges)}</button>` : ''}
       </div>
     `;
 
@@ -1593,36 +1591,36 @@
 
   // ==================== CHARGE DETAIL MODAL ====================
   async function openChargeDetail(chargeId) {
-    const L = t();
-    openDrawer(L.chargeDetailEyebrow, L.loading);
+    const ui = t();
+    openDrawer(ui.chargeDetailEyebrow, ui.loading);
     const body = document.getElementById('drawerBody');
-    body.innerHTML = `<div class="loading-state">${esc(L.loadingChargeDetail)}</div>`;
+    body.innerHTML = `<div class="loading-state">${esc(ui.loadingChargeDetail)}</div>`;
 
     try {
       const data = await api(`/api/charges/${chargeId}`);
       const c = data.charge;
-      document.getElementById('drawerEyebrow').textContent = L.chargeNumber(c.id, c.charge_type, fmtDateTime(c.start_date));
+      document.getElementById('drawerEyebrow').textContent = ui.chargeNumber(c.id, c.charge_type, fmtDateTime(c.start_date));
       document.getElementById('drawerTitle').textContent = fmtLoc(c.location);
 
       body.innerHTML = `
         <div class="grid-4">
           <div class="kpi-card">
-            <div class="kpi-label">${esc(L.addedUsed)}</div>
+            <div class="kpi-label">${esc(ui.addedUsed)}</div>
             <div class="kpi-value" style="font-size:21px;color:var(--green)">+${fmt2(c.energy_added_kwh)} kWh</div>
-            <div class="kpi-hint">${esc(L.usedHint(fmt2(c.energy_used_kwh), c.efficiency_pct != null ? fmt1(c.efficiency_pct) : null))}</div>
+            <div class="kpi-hint">${esc(ui.usedHint(fmt2(c.energy_used_kwh), c.efficiency_pct != null ? fmt1(c.efficiency_pct) : null))}</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">${esc(L.batLevel)}</div>
+            <div class="kpi-label">${esc(ui.batLevel)}</div>
             <div class="kpi-value" style="font-size:21px">${c.start_battery ?? '—'}% → ${c.end_battery ?? '—'}%</div>
-            <div class="kpi-hint">${c.range_added_km != null ? esc(L.rangeAdded(fmtInt(c.range_added_km))) : ''}</div>
+            <div class="kpi-hint">${c.range_added_km != null ? esc(ui.rangeAdded(fmtInt(c.range_added_km))) : ''}</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">${esc(L.peakAvgPower)}</div>
+            <div class="kpi-label">${esc(ui.peakAvgPower)}</div>
             <div class="kpi-value" style="font-size:21px">${data.max_power_kw ?? '—'} kW</div>
-            <div class="kpi-hint">${esc(L.avgPowerDur(c.avg_power_kw != null ? `${fmt1(c.avg_power_kw)} kW` : '—', fmtDuration(c.duration_min)))}</div>
+            <div class="kpi-hint">${esc(ui.avgPowerDur(c.avg_power_kw != null ? `${fmt1(c.avg_power_kw)} kW` : '—', fmtDuration(c.duration_min)))}</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">${esc(L.elecValues)}</div>
+            <div class="kpi-label">${esc(ui.elecValues)}</div>
             <div class="kpi-value" style="font-size:21px">${data.max_voltage ?? '—'} V</div>
             <div class="kpi-hint">Max ${data.max_current ?? '—'} A${c.outside_temp != null ? ` · ${fmt1(c.outside_temp)}°C` : ''}</div>
           </div>
@@ -1632,8 +1630,8 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title">${esc(L.chargeCurveTitle)}</div>
-                <div class="card-sub">${esc(L.chargeCurveSub)}</div>
+                <div class="card-title">${esc(ui.chargeCurveTitle)}</div>
+                <div class="card-sub">${esc(ui.chargeCurveSub)}</div>
               </div>
             </div>
             <div class="chart-wrap"><canvas id="chargeCurveChart"></canvas></div>
@@ -1655,7 +1653,7 @@
               labels: data.points.map((p) => fmtTime(p.t)),
               datasets: [
                 {
-                  label: `${L.power} (kW)`,
+                  label: `${ui.power} (kW)`,
                   data: data.points.map((p) => p.power_kw),
                   borderColor: c.charge_type === 'DC' ? '#F59E0B' : '#38BDF8',
                   pointBackgroundColor: c.charge_type === 'DC' ? '#F59E0B' : '#38BDF8',
@@ -1668,7 +1666,7 @@
                   yAxisID: 'y',
                 },
                 {
-                  label: `${L.colBat} (%)`,
+                  label: `${ui.colBat} (%)`,
                   data: data.points.map((p) => p.soc),
                   borderColor: '#10B981',
                   pointBackgroundColor: '#10B981',
@@ -1688,18 +1686,18 @@
               plugins: {
                 tooltip: {
                   callbacks: {
-                    title: (items) => `${L.timePrefix} ${fmtTime(data.points[items[0].dataIndex].t)}`,
+                    title: (items) => `${ui.timePrefix} ${fmtTime(data.points[items[0].dataIndex].t)}`,
                     label: (item) => {
                       const v = item.parsed.y;
                       if (v == null) return null;
-                      return item.dataset.yAxisID === 'y' ? L.ttChargePower(v) : L.ttBatLevel(v);
+                      return item.dataset.yAxisID === 'y' ? ui.ttChargePower(v) : ui.ttBatLevel(v);
                     },
                     afterBody: (items) => {
                       const p = data.points[items[0].dataIndex];
                       const extra = [];
-                      if (p.voltage != null && p.voltage > 0) extra.push(L.ttVoltage(p.voltage));
-                      if (p.current != null && p.current > 0) extra.push(L.ttCurrent(p.current));
-                      if (p.outside_temp != null) extra.push(L.ttOutsideTemp(fmt1(p.outside_temp)));
+                      if (p.voltage != null && p.voltage > 0) extra.push(ui.ttVoltage(p.voltage));
+                      if (p.current != null && p.current > 0) extra.push(ui.ttCurrent(p.current));
+                      if (p.outside_temp != null) extra.push(ui.ttOutsideTemp(fmt1(p.outside_temp)));
                       return extra;
                     },
                   },
@@ -1718,7 +1716,7 @@
       if (c.latitude != null && c.longitude != null && window.L) {
         const map = createDarkMap('chargeDetailMap', [c.latitude, c.longitude], 15);
         if (map) {
-          L.circleMarker([c.latitude, c.longitude], {
+          window.L.circleMarker([c.latitude, c.longitude], {
             radius: 8, color: '#000', weight: 2,
             fillColor: c.charge_type === 'DC' ? '#F59E0B' : '#38BDF8', fillOpacity: 1,
           }).addTo(map);
@@ -1727,15 +1725,15 @@
         }
       }
     } catch (e) {
-      body.innerHTML = `<div class="empty-state">${esc(L.chargeDetailErr)}: ${esc(e.message)}</div>`;
+      body.innerHTML = `<div class="empty-state">${esc(ui.chargeDetailErr)}: ${esc(e.message)}</div>`;
     }
   }
 
   // ==================== TAB 4: BATTERY HEALTH ====================
   async function renderBattery() {
-    const L = t();
+    const ui = t();
     const content = document.getElementById('mainContent');
-    content.innerHTML = `<div class="loading-state">${esc(L.loadingBattery)}</div>`;
+    content.innerHTML = `<div class="loading-state">${esc(ui.loadingBattery)}</div>`;
     const data = await api(`/api/battery?car_id=${state.carId}`);
     const s = data.summary;
     const health = s.health_pct ?? 0;
@@ -1751,10 +1749,10 @@
     content.innerHTML = `
       <div class="page-head">
         <div>
-          <h1 class="page-title">${esc(L.batteryTitle)}</h1>
-          <p class="page-desc">${esc(L.batteryDesc)}</p>
+          <h1 class="page-title">${esc(ui.batteryTitle)}</h1>
+          <p class="page-desc">${esc(ui.batteryDesc)}</p>
         </div>
-        ${s.lfp_battery ? `<span class="chip good">${esc(L.lfpBadge)}</span>` : `<span class="chip">${esc(L.nmcBadge)}</span>`}
+        ${s.lfp_battery ? `<span class="chip good">${esc(ui.lfpBadge)}</span>` : `<span class="chip">${esc(ui.nmcBadge)}</span>`}
       </div>
 
       <div class="card" style="margin-bottom:16px">
@@ -1767,32 +1765,32 @@
             </svg>
             <div class="ring-center">
               <div class="ring-pct" style="color:${ringColor}">${s.health_pct != null ? `${fmt1(health)}%` : '—'}</div>
-              <div class="ring-lbl">${esc(L.kpiBatHealth)}</div>
+              <div class="ring-lbl">${esc(ui.kpiBatHealth)}</div>
             </div>
           </div>
 
           <div class="stack">
             <div class="plain-note">
               ${s.health_pct != null
-                ? L.batSummaryText(fmt1(health), fmt1(deg), fmtInt(s.current_range_100_km))
-                : esc(L.batSummaryEmpty)}
+                ? ui.batSummaryText(fmt1(health), fmt1(deg), fmtInt(s.current_range_100_km))
+                : esc(ui.batSummaryEmpty)}
             </div>
 
             <div class="grid-3">
               <div class="kpi-card" style="background:#000">
-                <div class="kpi-label">${esc(L.curNewCap)}</div>
+                <div class="kpi-label">${esc(ui.curNewCap)}</div>
                 <div class="kpi-value" style="font-size:21px">${fmt1(s.current_capacity_kwh)} / ${fmt1(s.usable_new_kwh)} kWh</div>
-                <div class="kpi-hint">${s.capacity_diff_kwh != null ? esc(L.diffKwh(fmt1(s.capacity_diff_kwh))) : esc(L.usableCap)}</div>
+                <div class="kpi-hint">${s.capacity_diff_kwh != null ? esc(ui.diffKwh(fmt1(s.capacity_diff_kwh))) : esc(ui.usableCap)}</div>
               </div>
               <div class="kpi-card" style="background:#000">
-                <div class="kpi-label">${esc(L.range100)}</div>
+                <div class="kpi-label">${esc(ui.range100)}</div>
                 <div class="kpi-value" style="font-size:21px">${fmtInt(s.current_range_100_km)} / ${fmtInt(s.max_range_new_km)} km</div>
-                <div class="kpi-hint">${s.range_lost_km != null ? esc(L.rangeDiff(fmtInt(s.range_lost_km))) : ''}</div>
+                <div class="kpi-hint">${s.range_lost_km != null ? esc(ui.rangeDiff(fmtInt(s.range_lost_km))) : ''}</div>
               </div>
               <div class="kpi-card" style="background:#000">
-                <div class="kpi-label">${esc(L.storedEnergy)}</div>
+                <div class="kpi-label">${esc(ui.storedEnergy)}</div>
                 <div class="kpi-value" style="font-size:21px">${s.current_stored_kwh != null ? `${fmt1(s.current_stored_kwh)} kWh` : '—'}</div>
-                <div class="kpi-hint">${s.current_soc != null ? esc(L.storedSub(s.current_soc, fmtInt(s.rated_efficiency_wh_km))) : ''}</div>
+                <div class="kpi-hint">${s.current_soc != null ? esc(ui.storedSub(s.current_soc, fmtInt(s.rated_efficiency_wh_km))) : ''}</div>
               </div>
             </div>
           </div>
@@ -1801,38 +1799,38 @@
 
       <div class="grid-4" style="margin-bottom:16px">
         <div class="kpi-card">
-          <div class="kpi-label">${esc(L.chargeCycles)}</div>
+          <div class="kpi-label">${esc(ui.chargeCycles)}</div>
           <div class="kpi-value">${data.charging_cycles != null ? fmtInt(data.charging_cycles) : '—'}</div>
-          <div class="kpi-hint">${esc(L.totalSessions(fmtInt(data.total_charges)))}</div>
+          <div class="kpi-hint">${esc(ui.totalSessions(fmtInt(data.total_charges)))}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">${esc(L.acdcEnergy)}</div>
+          <div class="kpi-label">${esc(ui.acdcEnergy)}</div>
           <div class="kpi-value">${fmtInt(acPct)}% AC</div>
           <div class="acdc-bar"><div class="acdc-ac" style="width:${acPct}%"></div><div class="acdc-dc" style="width:${dcPct}%"></div></div>
           <div class="kpi-hint">AC ${fmtInt(data.ac_energy_kwh)} · DC ${fmtInt(data.dc_energy_kwh)} kWh</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">${esc(L.chargeEfficiency)}</div>
+          <div class="kpi-label">${esc(ui.chargeEfficiency)}</div>
           <div class="kpi-value">${data.charging_efficiency_pct != null ? `${fmt1(data.charging_efficiency_pct)}%` : '—'}</div>
           <div class="kpi-hint">${fmtInt(data.total_energy_added_kwh)} / ${fmtInt(data.total_energy_used_kwh)} kWh</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">${esc(L.odometer)}</div>
+          <div class="kpi-label">${esc(ui.odometer)}</div>
           <div class="kpi-value">${fmtInt(data.odometer_km)} km</div>
-          <div class="kpi-hint">${esc(L.loggedKm(fmtInt(data.logged_km)))}</div>
+          <div class="kpi-hint">${esc(ui.loggedKm(fmtInt(data.logged_km)))}</div>
         </div>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">${esc(L.capTrendTitle)}</div>
-            <div class="card-sub">${esc(L.capTrendSub)}</div>
+            <div class="card-title">${esc(ui.capTrendTitle)}</div>
+            <div class="card-sub">${esc(ui.capTrendSub)}</div>
           </div>
         </div>
         ${data.history.length > 0
           ? '<div class="chart-wrap lg"><canvas id="batteryTrendChart"></canvas></div>'
-          : `<div class="empty-state">${esc(L.capTrendEmpty)}</div>`}
+          : `<div class="empty-state">${esc(ui.capTrendEmpty)}</div>`}
       </div>
     `;
 
@@ -1873,7 +1871,7 @@
                   },
                   label: (item) => {
                     const h = data.history[item.dataIndex];
-                    return L.ttCapacity(fmt2(h.kwh), h.pct_of_new != null ? fmt1(h.pct_of_new) : null);
+                    return ui.ttCapacity(fmt2(h.kwh), h.pct_of_new != null ? fmt1(h.pct_of_new) : null);
                   },
                 },
               },
@@ -1890,9 +1888,9 @@
 
   // ==================== TAB 5: STATS & ANALYTICS ====================
   async function renderStats() {
-    const L = t();
+    const ui = t();
     const content = document.getElementById('mainContent');
-    content.innerHTML = `<div class="loading-state">${esc(L.loadingStats)}</div>`;
+    content.innerHTML = `<div class="loading-state">${esc(ui.loadingStats)}</div>`;
     const params = new URLSearchParams({ car_id: String(state.carId) });
     if (state.statsDays > 0) params.set('days', String(state.statsDays));
 
@@ -1902,43 +1900,43 @@
     content.innerHTML = `
       <div class="page-head">
         <div>
-          <h1 class="page-title">${esc(L.statsTitle)}</h1>
-          <p class="page-desc">${esc(L.statsDesc)}</p>
+          <h1 class="page-title">${esc(ui.statsTitle)}</h1>
+          <p class="page-desc">${esc(ui.statsDesc)}</p>
         </div>
         <div class="seg-group" id="statsPeriod">
-          ${periodKeys.map((d) => `<button class="seg-btn ${state.statsDays === d ? 'active' : ''}" data-days="${d}">${esc(L.periodsStats[d])}</button>`).join('')}
+          ${periodKeys.map((d) => `<button class="seg-btn ${state.statsDays === d ? 'active' : ''}" data-days="${d}">${esc(ui.periodsStats[d])}</button>`).join('')}
         </div>
       </div>
 
       <div class="card" style="margin-bottom:16px">
         <div class="card-header">
           <div>
-            <div class="card-title">${esc(L.monthlyTitle)}</div>
-            <div class="card-sub">${esc(L.monthlySub)}</div>
+            <div class="card-title">${esc(ui.monthlyTitle)}</div>
+            <div class="card-sub">${esc(ui.monthlySub)}</div>
           </div>
         </div>
-        ${data.monthly.length > 0 ? '<div class="chart-wrap"><canvas id="monthlyChart"></canvas></div>' : `<div class="empty-state">${esc(L.noData)}</div>`}
+        ${data.monthly.length > 0 ? '<div class="chart-wrap"><canvas id="monthlyChart"></canvas></div>' : `<div class="empty-state">${esc(ui.noData)}</div>`}
       </div>
 
       <div class="grid-2" style="margin-bottom:16px">
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">${esc(L.tempEffTitle)}</div>
-              <div class="card-sub">${esc(L.tempEffSub)}</div>
+              <div class="card-title">${esc(ui.tempEffTitle)}</div>
+              <div class="card-sub">${esc(ui.tempEffSub)}</div>
             </div>
           </div>
-          ${data.temp_efficiency.length > 0 ? '<div class="chart-wrap sm"><canvas id="tempEffChart"></canvas></div>' : `<div class="empty-state">${esc(L.noData)}</div>`}
+          ${data.temp_efficiency.length > 0 ? '<div class="chart-wrap sm"><canvas id="tempEffChart"></canvas></div>' : `<div class="empty-state">${esc(ui.noData)}</div>`}
         </div>
 
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">${esc(L.speedEffTitle)}</div>
-              <div class="card-sub">${esc(L.speedEffSub)}</div>
+              <div class="card-title">${esc(ui.speedEffTitle)}</div>
+              <div class="card-sub">${esc(ui.speedEffSub)}</div>
             </div>
           </div>
-          ${data.speed_efficiency.length > 0 ? '<div class="chart-wrap sm"><canvas id="speedEffChart"></canvas></div>' : `<div class="empty-state">${esc(L.noData)}</div>`}
+          ${data.speed_efficiency.length > 0 ? '<div class="chart-wrap sm"><canvas id="speedEffChart"></canvas></div>' : `<div class="empty-state">${esc(ui.noData)}</div>`}
         </div>
       </div>
 
@@ -1946,8 +1944,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">${esc(L.stateDistTitle)}</div>
-              <div class="card-sub">${esc(L.stateDistSub)}</div>
+              <div class="card-title">${esc(ui.stateDistTitle)}</div>
+              <div class="card-sub">${esc(ui.stateDistSub)}</div>
             </div>
           </div>
           <div class="data-list">
@@ -1962,18 +1960,18 @@
                 </div>
                 <div class="cell-right">
                   <div class="cell-strong">${fmt1(st.pct)}%</div>
-                  <div class="cell-muted">${fmtInt(st.hours)} ${L.hrUnit}</div>
+                  <div class="cell-muted">${fmtInt(st.hours)} ${ui.hrUnit}</div>
                 </div>
               </div>
-            `).join('') || `<div class="empty-state">${esc(L.noData)}</div>`}
+            `).join('') || `<div class="empty-state">${esc(ui.noData)}</div>`}
           </div>
         </div>
 
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">${esc(L.topLocTitle)}</div>
-              <div class="card-sub">${esc(L.topLocSub)}</div>
+              <div class="card-title">${esc(ui.topLocTitle)}</div>
+              <div class="card-sub">${esc(ui.topLocSub)}</div>
             </div>
           </div>
           <div class="data-list" style="max-height:280px;overflow-y:auto">
@@ -1981,9 +1979,9 @@
               <div class="row-item static loc-row">
                 <div class="cell-muted num" style="font-weight:600">#${idx + 1}</div>
                 <div class="route-line">${esc(loc.name)}</div>
-                <div class="cell-right cell-strong">${esc(L.visitsCount(fmtInt(loc.visits)))}</div>
+                <div class="cell-right cell-strong">${esc(ui.visitsCount(fmtInt(loc.visits)))}</div>
               </div>
-            `).join('') || `<div class="empty-state">${esc(L.noLocData)}</div>`}
+            `).join('') || `<div class="empty-state">${esc(ui.noLocData)}</div>`}
           </div>
         </div>
       </div>
@@ -1991,17 +1989,17 @@
       <div class="card" style="margin-bottom:16px">
         <div class="card-header">
           <div>
-            <div class="card-title">${esc(L.drainTitle)}</div>
-            <div class="card-sub">${esc(L.drainSub)}</div>
+            <div class="card-title">${esc(ui.drainTitle)}</div>
+            <div class="card-sub">${esc(ui.drainSub)}</div>
           </div>
         </div>
         <div class="list-head drain-row">
-          <div>${esc(L.colParkPeriod)}</div>
-          <div class="cell-right">${esc(L.colDur)}</div>
-          <div class="cell-right">${esc(L.colSleepRate)}</div>
-          <div class="cell-right">${esc(L.colBatLoss)}</div>
-          <div class="cell-right">${esc(L.colEnergy)}</div>
-          <div class="cell-right">${esc(L.colAvgPow)}</div>
+          <div>${esc(ui.colParkPeriod)}</div>
+          <div class="cell-right">${esc(ui.colDur)}</div>
+          <div class="cell-right">${esc(ui.colSleepRate)}</div>
+          <div class="cell-right">${esc(ui.colBatLoss)}</div>
+          <div class="cell-right">${esc(ui.colEnergy)}</div>
+          <div class="cell-right">${esc(ui.colAvgPow)}</div>
         </div>
         <div class="data-list">
           ${data.vampire_drain.length ? data.vampire_drain.map((v) => `
@@ -2010,7 +2008,7 @@
                 <div class="date-main">${fmtDate(v.start_date)} ${fmtTime(v.start_date)}</div>
                 <div class="date-sub">→ ${fmtDate(v.end_date)} ${fmtTime(v.end_date)}</div>
               </div>
-              <div class="cell-right cell-strong">${fmt1(v.duration_hours)} ${L.hrUnit}</div>
+              <div class="cell-right cell-strong">${fmt1(v.duration_hours)} ${ui.hrUnit}</div>
               <div class="cell-right">
                 <span style="color:${v.sleep_pct >= 80 ? 'var(--green)' : 'var(--amber)'};font-weight:600">${fmtInt(v.sleep_pct)}%</span>
               </div>
@@ -2018,15 +2016,15 @@
               <div class="cell-right">${v.energy_lost_kwh != null ? `${fmt2(v.energy_lost_kwh)} kWh` : '—'}</div>
               <div class="cell-right cell-muted">${v.avg_power_w != null ? `${fmtInt(v.avg_power_w)} W` : '—'}</div>
             </div>
-          `).join('') : `<div class="empty-state">${esc(L.noDrainData)}</div>`}
+          `).join('') : `<div class="empty-state">${esc(ui.noDrainData)}</div>`}
         </div>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">${esc(L.updatesTitle)}</div>
-            <div class="card-sub">${esc(L.updatesSub)}</div>
+            <div class="card-title">${esc(ui.updatesTitle)}</div>
+            <div class="card-sub">${esc(ui.updatesSub)}</div>
           </div>
         </div>
         <div class="data-list">
@@ -2034,9 +2032,9 @@
             <div class="row-item static update-row">
               <div class="date-main">${fmtDate(u.start_date)}</div>
               <div><span class="badge badge-ver">v${esc(u.version)}</span></div>
-              <div class="cell-right cell-muted">${u.duration_min != null && u.duration_min > 0 ? `${u.duration_min} ${L.minUnit}` : '—'}</div>
+              <div class="cell-right cell-muted">${u.duration_min != null && u.duration_min > 0 ? `${u.duration_min} ${ui.minUnit}` : '—'}</div>
             </div>
-          `).join('') : `<div class="empty-state">${esc(L.noUpdates)}</div>`}
+          `).join('') : `<div class="empty-state">${esc(ui.noUpdates)}</div>`}
         </div>
       </div>
     `;
@@ -2058,14 +2056,14 @@
               labels: data.monthly.map((m) => m.month),
               datasets: [
                 {
-                  label: L.dsDist,
+                  label: ui.dsDist,
                   data: data.monthly.map((m) => Math.round(m.distance_km)),
                   backgroundColor: 'rgba(255,255,255,0.85)',
                   borderRadius: 6,
                   yAxisID: 'y',
                 },
                 {
-                  label: L.dsCharge,
+                  label: ui.dsCharge,
                   data: data.monthly.map((m) => Math.round(m.charge_kwh)),
                   backgroundColor: 'rgba(16,185,129,0.65)',
                   borderRadius: 6,
@@ -2082,12 +2080,12 @@
                   callbacks: {
                     label: (item) => {
                       const m = data.monthly[item.dataIndex];
-                      if (item.datasetIndex === 0) return L.ttMonthlyDist(fmtInt(m.distance_km), fmtInt(m.drives));
-                      return L.ttMonthlyCharge(fmtInt(m.charge_kwh), fmtInt(m.charges));
+                      if (item.datasetIndex === 0) return ui.ttMonthlyDist(fmtInt(m.distance_km), fmtInt(m.drives));
+                      return ui.ttMonthlyCharge(fmtInt(m.charge_kwh), fmtInt(m.charges));
                     },
                     afterBody: (items) => {
                       const m = data.monthly[items[0].dataIndex];
-                      return m.wh_per_km != null ? [L.ttAvgCons(fmtInt(m.wh_per_km))] : [];
+                      return m.wh_per_km != null ? [ui.ttAvgCons(fmtInt(m.wh_per_km))] : [];
                     },
                   },
                 },
@@ -2130,14 +2128,14 @@
                 legend: { display: false },
                 tooltip: {
                   callbacks: {
-                    title: (items) => L.ttOutsideTitle(data.temp_efficiency[items[0].dataIndex].temp_c),
+                    title: (items) => ui.ttOutsideTitle(data.temp_efficiency[items[0].dataIndex].temp_c),
                     label: (item) => {
                       const x = data.temp_efficiency[item.dataIndex];
-                      return L.ttConsDetail(fmtInt(x.wh_per_km), fmt1(x.wh_per_km / 10));
+                      return ui.ttConsDetail(fmtInt(x.wh_per_km), fmt1(x.wh_per_km / 10));
                     },
                     afterLabel: (item) => {
                       const x = data.temp_efficiency[item.dataIndex];
-                      return L.ttTempMeta(fmtInt(x.total_km), fmtInt(x.avg_speed_kmh));
+                      return ui.ttTempMeta(fmtInt(x.total_km), fmtInt(x.avg_speed_kmh));
                     },
                   },
                 },
@@ -2157,7 +2155,7 @@
           new Chart(ctx, {
             type: 'bar',
             data: {
-              labels: data.speed_efficiency.map((s) => `${s.speed_bucket}-${s.speed_bucket + 20} ${L.speedUnit}`),
+              labels: data.speed_efficiency.map((s) => `${s.speed_bucket}-${s.speed_bucket + 20} ${ui.speedUnit}`),
               datasets: [{
                 label: 'Wh/km',
                 data: data.speed_efficiency.map((s) => Math.round(s.wh_per_km)),
@@ -2176,15 +2174,15 @@
                   callbacks: {
                     title: (items) => {
                       const s = data.speed_efficiency[items[0].dataIndex];
-                      return L.ttSpeedRange(s.speed_bucket, s.speed_bucket + 20);
+                      return ui.ttSpeedRange(s.speed_bucket, s.speed_bucket + 20);
                     },
                     label: (item) => {
                       const s = data.speed_efficiency[item.dataIndex];
-                      return L.ttConsDetail(fmtInt(s.wh_per_km), fmt1(s.wh_per_km / 10));
+                      return ui.ttConsDetail(fmtInt(s.wh_per_km), fmt1(s.wh_per_km / 10));
                     },
                     afterLabel: (item) => {
                       const s = data.speed_efficiency[item.dataIndex];
-                      return L.ttSpeedMeta(fmtInt(s.total_km), fmtInt(s.drives));
+                      return ui.ttSpeedMeta(fmtInt(s.total_km), fmtInt(s.drives));
                     },
                   },
                 },
