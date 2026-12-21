@@ -1,7 +1,7 @@
-name: "TeslaMate Panel (Rust)"
+name: "DuckHosts Panel for TeslaMate (Rust)"
 version: "1.0.0"
 slug: "teslamate_panel"
-description: "Pure-black high-speed custom Rust web panel for TeslaMate (replaces Grafana)"
+description: "Unofficial pure-black Rust web panel — simple Grafana alternative for TeslaMate"
 arch:
   - aarch64
 startup: application
@@ -10,7 +10,7 @@ init: false
 ports:
   3100/tcp: 3100
 ports_description:
-  3100/tcp: "TeslaMate Custom Rust Web Panel"
+  3100/tcp: "Unofficial Rust Web Panel (Grafana Alternative)"
 options:
   database_host: "local-teslamate-db"
   database_port: 5432

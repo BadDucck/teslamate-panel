@@ -2,6 +2,8 @@
 name = "teslamate-panel"
 version = "1.0.0"
 edition = "2021"
+license = "MIT"
+description = "Unofficial, lightweight Rust web dashboard — a simple Grafana alternative for self-hosted TeslaMate databases"
 
 [dependencies]
 axum = { version = "0.7", features = ["macros"] }

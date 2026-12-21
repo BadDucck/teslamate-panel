@@ -3,9 +3,9 @@
   <a href="https://duckhosts.com">
     <img src="static/duckhosts-logo.png" alt="DuckHosts" height="32" />
   </a>
-  <h1>TeslaMate Panel</h1>
+  <h1>Panel for TeslaMate</h1>
   <p>
-    <strong>A pure-black, ultra-lightweight Rust web dashboard for TeslaMate — built to replace Grafana.</strong>
+    <strong>An unofficial, independent, ultra-lightweight Rust web dashboard — a simple Grafana alternative for viewing your self-hosted TeslaMate database.</strong>
   </p>
   <p>
     <a href="#english">English</a> · <a href="#türkçe">Türkçe</a>
@@ -31,7 +31,10 @@
 
 ### Overview
 
-**TeslaMate Panel** is a fast, modern, single-binary Rust web interface designed as a complete drop-in replacement for Grafana in self-hosted [TeslaMate](https://github.com/teslamate-org/teslamate) setups.
+**Panel for TeslaMate** is an independent, unofficial, single-binary Rust web interface built **solely as a simple, lightweight alternative to Grafana** for visualizing data already stored in your own self-hosted [TeslaMate](https://github.com/teslamate-org/teslamate) PostgreSQL database.
+
+> [!NOTE]
+> **Disclaimer & Non-Affiliation:** This project is an independent third-party visualization dashboard created exclusively to replace Grafana. It is **not affiliated with, endorsed by, sponsored by, or officially connected to TeslaMate (`teslamate-org`), Tesla, Inc., or Grafana Labs**. It contains **zero TeslaMate, Tesla, or Grafana source code** — it only reads standard tables from your own self-hosted database in `READ ONLY` mode (you must still run TeslaMate separately to log vehicle data). All product names and trademarks belong to their respective owners and are used solely to indicate compatibility.
 
 Built with an OLED pure-black (`#000000`) aesthetic and plain, approachable labels so anyone — even on their very first visit — can immediately understand their vehicle's battery health, drives, charging history, and energy efficiency without fighting complex Grafana dashboards.
 
@@ -80,7 +83,7 @@ Measured live on a **Raspberry Pi 5 (4 GB)** running a 9M+ row TeslaMate Postgre
   - **Battery % & Elevation** profile chart.
   - **Map + Chart synchronization**: hovering anywhere along the drive charts moves a live marker along the exact GPS point on the route map.
 - **Charges**: AC/DC energy breakdown, charging efficiency, cost metrics, and a detail modal featuring the full **Power (kW) & SoC (%)** charging curve with voltage, current, and outdoor temperature in tooltips.
-- **Battery Health**: Official TeslaMate degradation methodology — health ring, degradation %, estimated usable capacity (kWh) vs. new, 100% projected range, charge cycles, and historical capacity trend over mileage.
+- **Battery Health**: Compatible with TeslaMate's PostgreSQL schema — health ring, degradation %, estimated usable capacity (kWh) vs. new, 100% projected range, charge cycles, and historical capacity trend over mileage.
 - **Analytics**: Monthly mileage & charging bar chart, efficiency (`Wh/km`) vs. outdoor temperature, efficiency vs. speed bands, vehicle state breakdown, **Standby Drain (Vampire Drain)** for parked sessions > 6 hours, software update history, and most visited destinations.
 - **Strictly Read-Only**: Every PostgreSQL connection executes `SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY;` on connect — the panel cannot modify or corrupt TeslaMate data.
 
@@ -203,6 +206,18 @@ TZ=Europe/Istanbul \
 - Session cookies are `HttpOnly`, `SameSite=Lax`, and HMAC-SHA256 signed with a locally generated 256-bit secret (`/data/session.key`).
 - Zero telemetry, zero analytics, zero third-party script CDNs (Chart.js and Leaflet are compiled directly into the Rust binary).
 
+### Third-Party Components & Attribution
+
+This repository embeds or connects to the following open-source projects and data sources:
+
+| Component | Version | License | Source |
+| :--- | :---: | :---: | :--- |
+| **Chart.js** | 4.4.7 | MIT | https://www.chartjs.org |
+| **Leaflet** | 1.9.4 | BSD-2-Clause | https://leafletjs.com |
+| **OpenStreetMap** map tiles | — | ODbL | https://www.openstreetmap.org/copyright |
+
+Rust backend crates (`axum`, `sqlx`, `tokio`, `rumqttc`, etc.) are declared in `Cargo.toml` under their respective open-source licenses.
+
 ---
 
 <a id="türkçe"></a>
@@ -211,7 +226,10 @@ TZ=Europe/Istanbul \
 
 ### Genel Bakış
 
-**TeslaMate Panel**, kendi sunucusunda veya Raspberry Pi üzerinde [TeslaMate](https://github.com/teslamate-org/teslamate) çalıştıran kullanıcılar için **Grafana'nın yerini tamamen almak üzere** Rust ile sıfırdan geliştirilmiş, saf siyah (`#000000`) temalı ve ultra hafif bir web arayüzüdür.
+**Panel for TeslaMate**, kendi sunucusunda veya Raspberry Pi üzerinde [TeslaMate](https://github.com/teslamate-org/teslamate) çalıştıran kullanıcılar için **yalnızca Grafana yerine kullanılabilecek basit, hafif ve modern bir web arayüzü** olarak Rust ile sıfırdan geliştirilmiştir.
+
+> [!NOTE]
+> **Yasal Uyarı ve Bağımsızlık Bildirimi:** Bu proje yalnızca mevcut TeslaMate veritabanını görüntülemek için **Grafana'ya basit bir alternatif** olarak hazırlanmış bağımsız ve gayriresmî bir arayüzdür. **TeslaMate (`teslamate-org`), Tesla, Inc. veya Grafana Labs ile hiçbir resmi bağlantısı, ortaklığı veya sponsorluğu yoktur.** Proje içinde TeslaMate, Tesla veya Grafana kaynak kodu bulunmaz; tamamen sıfırdan yazılmıştır ve kendi veritabanınızı yalnızca `READ ONLY` (salt-okunur) modda okur (araç verilerini toplamak için TeslaMate'in ayrıca kurulu olması gerekir). Tüm marka ve ürün adları ilgili hak sahiplerine aittir ve yalnızca uyumluluğu belirtmek amacıyla kullanılmıştır.
 
 Teknik karmaşıklıktan uzak, ilk kez açan birinin bile zahmetsizce okuyabileceği sade bir tasarımla aracınızın pil durumunu, sürüş rotalarını, şarj eğrilerini, batarya sağlığını ve tüketim analizlerini tek yerde sunar.
 
@@ -249,7 +267,7 @@ Teknik karmaşıklıktan uzak, ilk kez açan birinin bile zahmetsizce okuyabilec
   - **Pil & Rakım** profili,
   - Grafik üzerinde fareyi kaydırırken haritada aracın tam o andaki konumunu gösteren **canlı senkronize işaretçi**.
 - **Şarjlar:** AC/DC enerji dağılımı, şarj verimliliği, maliyet özeti ve oturum bazlı **Güç (kW) & Pil (%)** şarj eğrisi.
-- **Batarya Sağlığı:** Resmi TeslaMate hesaplama yöntemiyle batarya sağlık halkası, degradasyon yüzdesi, tahmini kapasite (kWh), %100 menzil karşılaştırması, şarj döngüsü ve kilometreye göre kapasite grafiği.
+- **Batarya Sağlığı:** TeslaMate veritabanı şemasıyla uyumlu batarya sağlık halkası, degradasyon yüzdesi, tahmini kapasite (kWh), %100 menzil karşılaştırması, şarj döngüsü ve kilometreye göre kapasite grafiği.
 - **İstatistikler:** Aylık mesafe ve şarj grafiği, dış sıcaklık ve hıza göre tüketim (`Wh/km`), araç durum dağılımı, **Park Halinde Pil Kaybı (6 saat+)**, yazılım güncelleme geçmişi ve en sık gidilen yerler.
 
 ### Hızlı Kurulum (Docker Compose)
