@@ -1,0 +1,38 @@
+# Drop-in replacement for Grafana alongside your existing TeslaMate stack.
+# Copy .env.example to .env, fill in your TeslaMate PostgreSQL password, and run:
+#   docker compose up -d --build
+#
+# On first launch, open http://localhost:3100 to create your username and password.
+
+services:
+  teslamate-panel:
+    build: .
+    container_name: teslamate-panel
+    restart: unless-stopped
+    environment:
+      - DATABASE_HOST=${DATABASE_HOST:-database}
+      - DATABASE_PORT=${DATABASE_PORT:-5432}
+      - DATABASE_USER=${DATABASE_USER:-teslamate}
+      - DATABASE_PASS=${DATABASE_PASS:?Set DATABASE_PASS in .env}
+      - DATABASE_NAME=${DATABASE_NAME:-teslamate}
+      - MQTT_HOST=${MQTT_HOST:-mosquitto}
+      - MQTT_PORT=${MQTT_PORT:-1883}
+      - MQTT_NAMESPACE=${MQTT_NAMESPACE:-}
+      - TZ=${TZ:-Europe/Istanbul}
+      # Optional: leave unset to use the interactive First-Run Setup screen at /setup
+      # - PANEL_USER=admin
+      # - PANEL_PASS=your-strong-password
+    ports:
+      - "${PANEL_PORT:-3100}:3100"
+    volumes:
+      - panel-data:/data
+    networks:
+      - teslamate_default
+
+volumes:
+  panel-data:
+
+networks:
+  # Match your existing TeslaMate Docker network name (check via: docker network ls)
+  teslamate_default:
+    external: true

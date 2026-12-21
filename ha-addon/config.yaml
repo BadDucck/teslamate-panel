@@ -1,0 +1,37 @@
+name: "TeslaMate Panel (Rust)"
+version: "1.0.0"
+slug: "teslamate_panel"
+description: "Pure-black high-speed custom Rust web panel for TeslaMate (replaces Grafana)"
+arch:
+  - aarch64
+startup: application
+boot: auto
+init: false
+ports:
+  3100/tcp: 3100
+ports_description:
+  3100/tcp: "TeslaMate Custom Rust Web Panel"
+options:
+  database_host: "local-teslamate-db"
+  database_port: 5432
+  database_user: "teslamate"
+  database_pass: ""
+  database_name: "teslamate"
+  mqtt_host: "local-teslamate-mqtt"
+  mqtt_port: 1883
+  mqtt_namespace: ""
+  panel_user: ""
+  panel_pass: ""
+  tz: "Europe/Istanbul"
+schema:
+  database_host: str
+  database_port: int
+  database_user: str
+  database_pass: password
+  database_name: str
+  mqtt_host: str
+  mqtt_port: int
+  mqtt_namespace: str?
+  panel_user: str?
+  panel_pass: password?
+  tz: str

@@ -1,0 +1,8 @@
+/target
+/Cargo.lock
+.env
+.DS_Store
+data/
+panel-data/
+*.key
+auth.json

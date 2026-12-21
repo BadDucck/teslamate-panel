@@ -1,0 +1,9 @@
+{
+  "name": "TeslaMate",
+  "short_name": "TeslaMate",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "description": "Canlı Tesla araç takip, sürüş, şarj ve batarya sağlığı paneli"
+}

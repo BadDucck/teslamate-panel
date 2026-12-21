@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/static/manifest.json">
+  <title>Giriş · TeslaMate</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: #000000;
+      color: #FAFAFA;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .lang-bar {
+      position: fixed;
+      top: 18px;
+      right: 20px;
+      display: inline-flex;
+      background: #09090B;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #8A8F98;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: #FFFFFF; color: #000000; }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: #09090B;
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 20px;
+      padding: 36px 28px 32px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: #FFFFFF;
+      color: #000000;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand h1 { font-size: 19px; font-weight: 650; letter-spacing: -0.02em; }
+    .brand p { font-size: 13px; color: #8A8F98; margin-top: 2px; }
+    .field { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: #A1A1AA;
+      margin-bottom: 7px;
+      letter-spacing: 0.01em;
+    }
+    input {
+      width: 100%;
+      height: 44px;
+      background: #000000;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 11px;
+      padding: 0 14px;
+      color: #FAFAFA;
+      font-size: 15px;
+      outline: none;
+      transition: border-color .15s ease;
+    }
+    input:focus { border-color: rgba(255,255,255,0.45); }
+    button[type="submit"] {
+      width: 100%;
+      height: 46px;
+      margin-top: 8px;
+      background: #FFFFFF;
+      color: #000000;
+      border: none;
+      border-radius: 11px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .15s ease, transform .1s ease;
+    }
+    button[type="submit"]:hover { opacity: 0.9; }
+    button[type="submit"]:active { transform: scale(0.99); }
+    button[type="submit"]:disabled { opacity: 0.5; cursor: not-allowed; }
+    .err {
+      margin-top: 14px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: rgba(239,68,68,0.12);
+      border: 1px solid rgba(239,68,68,0.28);
+      color: #FCA5A5;
+      font-size: 13px;
+      line-height: 1.45;
+      display: none;
+    }
+    .err.show { display: block; }
+    .dh-foot {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      opacity: 0.78;
+      transition: opacity .15s ease;
+    }
+    .dh-foot:hover { opacity: 1; }
+    .dh-foot img { height: 17px; width: auto; display: block; }
+    .dh-foot span { font-size: 11.5px; color: #71717A; }
+  </style>
+</head>
+<body>
+  <div class="lang-bar">
+    <button type="button" class="lang-btn" data-lang="tr">TR</button>
+    <button type="button" class="lang-btn" data-lang="en">EN</button>
+  </div>
+
+  <div class="card">
+    <div class="brand">
+      <div class="logo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
+        </svg>
+      </div>
+      <div>
+        <h1>TeslaMate</h1>
+        <p id="subTxt">Araç verilerinize erişmek için giriş yapın</p>
+      </div>
+    </div>
+
+    <form id="loginForm" autocomplete="on">
+      <div class="field">
+        <label for="username" id="lblUser">Kullanıcı Adı</label>
+        <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+      </div>
+      <div class="field">
+        <label for="password" id="lblPass">Şifre</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" id="submitBtn">Giriş Yap</button>
+      <div class="err" id="errBox"></div>
+    </form>
+  </div>
+
+  <a class="dh-foot" href="https://duckhosts.com" target="_blank" rel="noopener">
+    <img src="/static/duckhosts-logo.png" alt="DuckHosts">
+    <span id="devBy">DUCKHOSTS tarafından geliştirildi</span>
+  </a>
+
+  <script>
+    const T = {
+      tr: {
+        title: 'Giriş · TeslaMate',
+        sub: 'Araç verilerinize erişmek için giriş yapın',
+        user: 'Kullanıcı Adı',
+        pass: 'Şifre',
+        submit: 'Giriş Yap',
+        loading: 'Giriş yapılıyor...',
+        devBy: 'DUCKHOSTS tarafından geliştirildi',
+        invalid: (rem) => `Kullanıcı adı veya şifre hatalı. Kalan hak: ${rem}`,
+        rate: (min) => `Çok fazla hatalı deneme. ${min} dakika sonra tekrar deneyin.`,
+        generic: 'Giriş başarısız.',
+        network: 'Sunucuya ulaşılamadı. Tekrar deneyin.',
+      },
+      en: {
+        title: 'Sign In · TeslaMate',
+        sub: 'Sign in to access your vehicle dashboard',
+        user: 'Username',
+        pass: 'Password',
+        submit: 'Sign In',
+        loading: 'Signing in...',
+        devBy: 'Developed by DUCKHOSTS',
+        invalid: (rem) => `Invalid username or password. Attempts left: ${rem}`,
+        rate: (min) => `Too many failed attempts. Try again in ${min} min.`,
+        generic: 'Sign in failed.',
+        network: 'Unable to reach server. Please try again.',
+      },
+    };
+
+    let lang = localStorage.getItem('tm_lang') || ((navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en');
+    function applyLang(l) {
+      lang = l === 'en' ? 'en' : 'tr';
+      localStorage.setItem('tm_lang', lang);
+      document.documentElement.lang = lang;
+      const s = T[lang];
+      document.title = s.title;
+      document.getElementById('subTxt').textContent = s.sub;
+      document.getElementById('lblUser').textContent = s.user;
+      document.getElementById('lblPass').textContent = s.pass;
+      document.getElementById('submitBtn').textContent = s.submit;
+      document.getElementById('devBy').textContent = s.devBy;
+      document.querySelectorAll('.lang-btn').forEach((b) => b.classList.toggle('active', b.dataset.lang === lang));
+    }
+    document.querySelectorAll('.lang-btn').forEach((b) => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+    applyLang(lang);
+
+    const form = document.getElementById('loginForm');
+    const btn = document.getElementById('submitBtn');
+    const err = document.getElementById('errBox');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const s = T[lang];
+      err.classList.remove('show');
+      btn.disabled = true;
+      btn.textContent = s.loading;
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('username').value,
+            password: document.getElementById('password').value,
+          }),
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          window.location.href = '/';
+        } else if (data.code === 'needs_setup') {
+          window.location.href = '/setup';
+        } else if (data.code === 'rate_limited') {
+          err.textContent = s.rate(data.retry_minutes || 15);
+          err.classList.add('show');
+        } else if (data.code === 'invalid_credentials') {
+          err.textContent = s.invalid(data.remaining ?? 0);
+          err.classList.add('show');
+        } else {
+          err.textContent = s.generic;
+          err.classList.add('show');
+        }
+      } catch {
+        err.textContent = s.network;
+        err.classList.add('show');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = s.submit;
+      }
+    });
+  </script>
+</body>
+</html>

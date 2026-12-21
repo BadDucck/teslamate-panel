@@ -1,0 +1,238 @@
+<div align="center">
+  <br />
+  <a href="https://duckhosts.com">
+    <img src="static/duckhosts-logo.png" alt="DuckHosts" height="32" />
+  </a>
+  <h1>TeslaMate Panel</h1>
+  <p>
+    <strong>A pure-black, ultra-lightweight Rust web dashboard for TeslaMate — built to replace Grafana.</strong>
+  </p>
+  <p>
+    <a href="#english">English</a> · <a href="#türkçe">Türkçe</a>
+  </p>
+  <p>
+    <img src="https://img.shields.io/badge/Rust-Axum%20%2B%20SQLx-000000?style=flat-square&logo=rust&logoColor=white" alt="Rust" />
+    <img src="https://img.shields.io/badge/RAM-~3%20MB-10B981?style=flat-square" alt="RAM" />
+    <img src="https://img.shields.io/badge/Theme-Pure%20OLED%20Black-000000?style=flat-square" alt="OLED Black" />
+    <img src="https://img.shields.io/badge/Languages-TR%20%7C%20EN-38BDF8?style=flat-square" alt="Languages" />
+    <img src="https://img.shields.io/badge/Database-Read--Only-F59E0B?style=flat-square" alt="Read Only" />
+    <img src="https://img.shields.io/badge/License-MIT-white?style=flat-square" alt="MIT License" />
+  </p>
+</div>
+
+---
+
+<a id="english"></a>
+
+## English
+
+### Overview
+
+**TeslaMate Panel** is a fast, modern, single-binary Rust web interface designed as a complete drop-in replacement for Grafana in self-hosted [TeslaMate](https://github.com/teslamate-org/teslamate) setups.
+
+Built with an OLED pure-black (`#000000`) aesthetic and plain, approachable labels so anyone — even on their very first visit — can immediately understand their vehicle's battery health, drives, charging history, and energy efficiency without fighting complex Grafana dashboards.
+
+### Why Replace Grafana?
+
+Measured live on a **Raspberry Pi 5 (4 GB)** running a 9M+ row TeslaMate PostgreSQL database:
+
+| Metric | Grafana (Official) | TeslaMate Panel (Rust) |
+| :--- | :---: | :---: |
+| **Memory Usage (RAM)** | ~260–300 MB | **~3.3 MB** (~80x lighter) |
+| **Idle CPU** | ~0.1–0.5% | **~0.0%** |
+| **External CDN Dependencies** | Multiple | **Zero** (Chart.js & Leaflet embedded) |
+| **Mobile Experience** | Desktop-oriented | **Native-feel mobile UI + PWA** |
+| **Live Vehicle Updates** | Page refresh | **Instant real-time stream (SSE)** |
+| **Database Safety** | Standard connection | **Enforced PostgreSQL `READ ONLY`** |
+
+### Features
+
+- **Pure OLED Black Interface (`#000000`)**: Crisp hairline borders, tabular numerals, responsive desktop sidebar + mobile bottom navigation bar, and iOS/Android PWA (`Add to Home Screen`) support.
+- **Bilingual (`TR | EN`)**: Instant 1-click Turkish and English switching across all pages, charts, tooltips, and date/number formatting.
+- **First-Run Web Setup (`/setup`)**: On a fresh install with no password configured, the first visitor creates an administrator account directly from the browser. Passwords are salted and stretched (60,000 rounds of HMAC-SHA256) and stored locally in `/data/auth.json` (`0600`).
+- **Overview**: Multi-vehicle switcher, live battery level & charge limit bar, estimated range, climate/lock/sentry/door chips, 4-wheel TPMS tire pressure card, live dark OpenStreetMap location pin, 7-day battery trend, and recent drives & charges.
+- **Drives**: Period filters (`7d / 30d / 90d / 1y / All`), instant address search, and a centered widescreen detail modal with:
+  - Interactive dark route map (keyless OpenStreetMap tiles).
+  - Combined **Speed (line) + Power (bi-color acceleration/regen bars)** chart with zero baseline, mode toggles (`All / Speed / Power`), and live hover readout.
+  - **Battery % & Elevation** profile chart.
+  - **Map + Chart synchronization**: hovering anywhere along the drive charts moves a live marker along the exact GPS point on the route map.
+- **Charges**: AC/DC energy breakdown, charging efficiency, cost metrics, and a detail modal featuring the full **Power (kW) & SoC (%)** charging curve with voltage, current, and outdoor temperature in tooltips.
+- **Battery Health**: Official TeslaMate degradation methodology — health ring, degradation %, estimated usable capacity (kWh) vs. new, 100% projected range, charge cycles, and historical capacity trend over mileage.
+- **Analytics**: Monthly mileage & charging bar chart, efficiency (`Wh/km`) vs. outdoor temperature, efficiency vs. speed bands, vehicle state breakdown, **Standby Drain (Vampire Drain)** for parked sessions > 6 hours, software update history, and most visited destinations.
+- **Strictly Read-Only**: Every PostgreSQL connection executes `SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY;` on connect — the panel cannot modify or corrupt TeslaMate data.
+
+---
+
+### Quick Start (Docker Compose)
+
+#### Option A — Run alongside your existing TeslaMate stack (Recommended)
+
+1. Clone this repository:
+   ```bash
+   git clone https://github.com/BadDucck/teslamate-panel.git
+   cd teslamate-panel
+   ```
+2. Create your `.env` file from the template:
+   ```bash
+   cp .env.example .env
+   ```
+   Edit `.env` and set `DATABASE_PASS` (matching your existing TeslaMate PostgreSQL password) and `TZ` (e.g., `Europe/Istanbul`, `Europe/Berlin`, `America/New_York`).
+3. Verify your existing TeslaMate Docker network name:
+   ```bash
+   docker network ls | grep teslamate
+   ```
+   Update the `networks:` name at the bottom of `docker-compose.yml` if yours differs from `teslamate_default`.
+4. Build and start:
+   ```bash
+   docker compose up -d --build
+   ```
+5. Open **`http://<your-server-ip>:3100`** in your browser.
+   You will automatically land on the **First-Run Setup (`/setup`)** page to create your username and password.
+
+#### Option B — Replace `grafana` directly inside TeslaMate's `docker-compose.yml`
+
+Simply remove or comment out the `grafana` service in your TeslaMate `docker-compose.yml` and add:
+
+```yaml
+  teslamate-panel:
+    build: ./teslamate-panel
+    restart: always
+    environment:
+      - DATABASE_HOST=database
+      - DATABASE_PORT=5432
+      - DATABASE_USER=teslamate
+      - DATABASE_PASS=secret
+      - DATABASE_NAME=teslamate
+      - MQTT_HOST=mosquitto
+      - MQTT_PORT=1883
+      - TZ=Europe/Istanbul
+    ports:
+      - 3100:3100
+    volumes:
+      - teslamate-panel-data:/data
+```
+
+*(Remember to declare `teslamate-panel-data:` under top-level `volumes:`.)*
+
+---
+
+### Quick Start (Home Assistant OS / Raspberry Pi)
+
+A ready-to-use Home Assistant Local Add-on definition is included in `ha-addon/`:
+
+1. Copy the repository files (`Cargo.toml`, `src/`, `static/`) together with `ha-addon/{config.yaml,Dockerfile,ha-entrypoint.sh}` into `/addons/teslamate_panel/` on your Home Assistant OS host.
+2. In Home Assistant, go to **Settings → Apps → App Store → ⋮ → Check for updates**.
+3. Install **TeslaMate Panel (Rust)** from Local Apps.
+4. Open the **Configuration** tab, set your `database_host`, `database_pass`, and `mqtt_host` (leave `panel_pass` empty to use the web First-Run Setup screen, or set a password directly).
+5. Enable **Start on boot** and **Watchdog**, then start the app and visit `http://<pi-ip>:3100`.
+
+---
+
+### Build from Source
+
+Requires Rust 1.80+ (Cargo):
+
+```bash
+git clone https://github.com/BadDucck/teslamate-panel.git
+cd teslamate-panel
+cargo build --release
+
+DATABASE_HOST=127.0.0.1 \
+DATABASE_PASS=your_db_password \
+MQTT_HOST=127.0.0.1 \
+DATA_DIR=./data \
+TZ=Europe/Istanbul \
+./target/release/teslamate-panel
+```
+
+---
+
+### Configuration Reference
+
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `DATABASE_HOST` | `database` | PostgreSQL hostname |
+| `DATABASE_PORT` | `5432` | PostgreSQL port |
+| `DATABASE_USER` | `teslamate` | PostgreSQL username |
+| `DATABASE_PASS` | *(empty)* | PostgreSQL password |
+| `DATABASE_NAME` | `teslamate` | PostgreSQL database name |
+| `MQTT_HOST` | `mosquitto` | MQTT broker host for live updates (optional; panel works gracefully without MQTT) |
+| `MQTT_PORT` | `1883` | MQTT broker port |
+| `MQTT_NAMESPACE` | *(empty)* | Optional TeslaMate MQTT namespace |
+| `HOST` | `0.0.0.0` | Listen address |
+| `PORT` | `3100` | Listen port |
+| `DATA_DIR` | `/data` | Persistent directory storing `auth.json` and `session.key` |
+| `TZ` | `UTC` | IANA timezone for daily/monthly grouping (e.g., `Europe/Istanbul`, `America/New_York`) |
+| `PANEL_USER` | *(unset)* | Optional env override for username (skips `/setup` when paired with `PANEL_PASS`) |
+| `PANEL_PASS` | *(unset)* | Optional env override for password (leave unset to use interactive `/setup`) |
+
+### Authentication & Password Reset
+
+- **First-Run Setup:** When `PANEL_PASS` is unset and `/data/auth.json` does not exist, all routes redirect to `/setup`. Once an account is created, `/setup` permanently locks (`403 Forbidden`).
+- **Brute-Force Protection:** 5 consecutive failed login attempts temporarily block the client IP for 15 minutes.
+- **Resetting a Forgotten Password:** Delete `/data/auth.json` inside your persistent volume and restart the container. The `/setup` screen will automatically appear again.
+
+---
+
+### Security & Privacy
+
+- All PostgreSQL sessions are locked to `READ ONLY`.
+- Session cookies are `HttpOnly`, `SameSite=Lax`, and HMAC-SHA256 signed with a locally generated 256-bit secret (`/data/session.key`).
+- Zero telemetry, zero analytics, zero third-party script CDNs (Chart.js and Leaflet are compiled directly into the Rust binary).
+
+---
+
+<a id="türkçe"></a>
+
+## Türkçe
+
+### Genel Bakış
+
+**TeslaMate Panel**, kendi sunucusunda veya Raspberry Pi üzerinde [TeslaMate](https://github.com/teslamate-org/teslamate) çalıştıran kullanıcılar için **Grafana'nın yerini tamamen almak üzere** Rust ile sıfırdan geliştirilmiş, saf siyah (`#000000`) temalı ve ultra hafif bir web arayüzüdür.
+
+Teknik karmaşıklıktan uzak, ilk kez açan birinin bile zahmetsizce okuyabileceği sade bir tasarımla aracınızın pil durumunu, sürüş rotalarını, şarj eğrilerini, batarya sağlığını ve tüketim analizlerini tek yerde sunar.
+
+### Neden Grafana Yerine Bu Panel?
+
+9 milyondan fazla satır barındıran canlı bir TeslaMate veritabanıyla **Raspberry Pi 5 (4 GB)** üzerinde ölçülen gerçek değerler:
+
+- **~3,3 MB RAM tüketimi** *(Grafana ~260–300 MB tüketir — yaklaşık 80 kat daha hafif)*
+- **%0,0 boşta CPU kullanımı**
+- **Sıfır harici CDN bağımlılığı** *(Chart.js ve Leaflet doğrudan derlenen binary içine gömülüdür)*
+- **Anahtarsız karanlık haritalar** *(API anahtarı gerektirmeyen OpenStreetMap)*
+- **Mobil öncelikli tasarım & PWA** *(iPhone/Android'de "Ana Ekrana Ekle" ile uygulama gibi çalışır)*
+- **Salt-okunur veritabanı güvenliği** *(PostgreSQL bağlantısı `READ ONLY` olarak açılır, TeslaMate verilerine asla yazmaz)*
+
+### Özellikler
+
+- **Türkçe ve İngilizce (`TR | EN`) Dil Desteği:** Üst çubuktan tek tıkla anında dil değiştirme.
+- **İlk Kurulum Ekranı (`/setup`):** Temiz kurulumda paneli ilk kez açtığınızda kullanıcı adı ve şifrenizi tarayıcıdan oluşturabilirsiniz. Şifre tuzlanıp 60.000 tur HMAC-SHA256 ile özetlenerek `/data/auth.json` dosyasında saklanır.
+- **Genel Bakış:** Çoklu araç seçimi, canlı pil seviyesi ve menzil, kilit/klima/nöbetçi/kapı göstergeleri, 4 teker TPMS lastik basıncı, son konum haritası, 7 günlük pil grafiği ve son sürüş/şarjlar.
+- **Sürüşler:** Dönem filtreleri, adres arama ve ekranın ortasında açılan geniş detay penceresinde:
+  - Karanlık tema interaktif rota haritası,
+  - Aynı grafikte **Hız (çizgi) + Güç (çekiş/rejenerasyon iki renkli çubuk)** görünümü (`Tümü / Hız / Güç` seçicili),
+  - **Pil & Rakım** profili,
+  - Grafik üzerinde fareyi kaydırırken haritada aracın tam o andaki konumunu gösteren **canlı senkronize işaretçi**.
+- **Şarjlar:** AC/DC enerji dağılımı, şarj verimliliği, maliyet özeti ve oturum bazlı **Güç (kW) & Pil (%)** şarj eğrisi.
+- **Batarya Sağlığı:** Resmi TeslaMate hesaplama yöntemiyle batarya sağlık halkası, degradasyon yüzdesi, tahmini kapasite (kWh), %100 menzil karşılaştırması, şarj döngüsü ve kilometreye göre kapasite grafiği.
+- **İstatistikler:** Aylık mesafe ve şarj grafiği, dış sıcaklık ve hıza göre tüketim (`Wh/km`), araç durum dağılımı, **Park Halinde Pil Kaybı (6 saat+)**, yazılım güncelleme geçmişi ve en sık gidilen yerler.
+
+### Hızlı Kurulum (Docker Compose)
+
+```bash
+git clone https://github.com/BadDucck/teslamate-panel.git
+cd teslamate-panel
+cp .env.example .env
+# .env dosyasında DATABASE_PASS ve TZ değerlerini düzenleyin
+docker compose up -d --build
+```
+
+Kurulum tamamlandıktan sonra tarayıcıdan **`http://<sunucu-ip>:3100`** adresini açın. İlk girişte otomatik olarak **İlk Kurulum (`/setup`)** ekranı açılacak ve kendi kullanıcı adı / şifrenizi oluşturabileceksiniz.
+
+> **Şifre sıfırlama:** Şifrenizi unutursanız kalıcı `/data` dizinindeki `auth.json` dosyasını silip konteyneri yeniden başlatmanız yeterlidir; `/setup` ekranı yeniden aktif olur.
+
+---
+
+### License / Lisans
+
+MIT License — Developed by **[DuckHosts](https://duckhosts.com)**.
