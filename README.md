@@ -18,6 +18,9 @@
     <img src="https://img.shields.io/badge/Database-Read--Only-F59E0B?style=flat-square" alt="Read Only" />
     <img src="https://img.shields.io/badge/License-MIT-white?style=flat-square" alt="MIT License" />
   </p>
+  <br />
+  <img src="docs/screenshots/overview.png" alt="TeslaMate Panel Overview" width="100%" />
+  <p><sub><em>All screenshots shown below use synthetic, anonymized demonstration data.</em></sub></p>
 </div>
 
 ---
@@ -31,6 +34,26 @@
 **TeslaMate Panel** is a fast, modern, single-binary Rust web interface designed as a complete drop-in replacement for Grafana in self-hosted [TeslaMate](https://github.com/teslamate-org/teslamate) setups.
 
 Built with an OLED pure-black (`#000000`) aesthetic and plain, approachable labels so anyone — even on their very first visit — can immediately understand their vehicle's battery health, drives, charging history, and energy efficiency without fighting complex Grafana dashboards.
+
+### Screenshots
+
+> *All screenshots use synthetic, anonymized demo data.*
+
+| Drive Detail (Route Map + Speed & Power) | Charge Detail (Supercharger Curve & Map) |
+| :---: | :---: |
+| ![Drive Detail](docs/screenshots/drive-detail.png) | ![Charge Detail](docs/screenshots/charge-detail.png) |
+
+| Battery Health & Capacity Trend | Analytics (Monthly, Temperature & Speed) |
+| :---: | :---: |
+| ![Battery Health](docs/screenshots/battery.png) | ![Analytics](docs/screenshots/analytics.png) |
+
+<details>
+<summary><strong>First-Run Setup Screen (/setup)</strong></summary>
+<br />
+<p align="center">
+  <img src="docs/screenshots/setup.png" alt="First-Run Setup" width="85%" />
+</p>
+</details>
 
 ### Why Replace Grafana?
 
@@ -191,6 +214,18 @@ TZ=Europe/Istanbul \
 **TeslaMate Panel**, kendi sunucusunda veya Raspberry Pi üzerinde [TeslaMate](https://github.com/teslamate-org/teslamate) çalıştıran kullanıcılar için **Grafana'nın yerini tamamen almak üzere** Rust ile sıfırdan geliştirilmiş, saf siyah (`#000000`) temalı ve ultra hafif bir web arayüzüdür.
 
 Teknik karmaşıklıktan uzak, ilk kez açan birinin bile zahmetsizce okuyabileceği sade bir tasarımla aracınızın pil durumunu, sürüş rotalarını, şarj eğrilerini, batarya sağlığını ve tüketim analizlerini tek yerde sunar.
+
+### Ekran Görüntüleri
+
+> *Aşağıdaki tüm ekran görüntüleri tamamen sentetik ve anonim demo verileriyle oluşturulmuştur.*
+
+| Sürüş Detayı (Rota Haritası + Hız & Güç) | Şarj Detayı (Güç Eğrisi & Konum) |
+| :---: | :---: |
+| ![Sürüş Detayı](docs/screenshots/drive-detail.png) | ![Şarj Detayı](docs/screenshots/charge-detail.png) |
+
+| Batarya Sağlığı & Kapasite Eğrisi | İstatistikler ve Verimlilik Analizi |
+| :---: | :---: |
+| ![Batarya Sağlığı](docs/screenshots/battery.png) | ![İstatistikler](docs/screenshots/analytics.png) |
 
 ### Neden Grafana Yerine Bu Panel?
 
