@@ -134,7 +134,6 @@ async fn main() {
         .route("/api/stats", get(api_stats))
         .route("/api/insights", get(api_insights))
         .route("/api/trips", get(api_trips))
-        .route("/api/live", get(api_live))
         .route("/api/stream", get(api_stream))
         .route("/static/app.css", get(serve_css))
         .route("/static/app.js", get(serve_js))
@@ -737,27 +736,6 @@ async fn api_trips(
         Ok(data) => Json(data).into_response(),
         Err(e) => {
             error!("trips error: {e}");
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(serde_json::json!({ "error": "database_error" })),
-            )
-                .into_response()
-        }
-    }
-}
-
-async fn api_live(
-    State(state): State<Arc<AppState>>,
-    headers: HeaderMap,
-    Query(q): Query<CarQuery>,
-) -> Response {
-    if let Err(r) = require_auth(&state, &headers) {
-        return r;
-    }
-    match db::get_live_cockpit(&state.pool, &state.mqtt, q.car_id).await {
-        Ok(data) => Json(data).into_response(),
-        Err(e) => {
-            error!("live cockpit error: {e}");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(serde_json::json!({ "error": "database_error" })),

@@ -95,7 +95,6 @@ Measured live on a **Raspberry Pi 5 (4 GB)** running a 9M+ row TeslaMate Postgre
   - **Terrain & Grade Efficiency**: Compares consumption (`Wh/km`), mileage, and elevation gain/loss across **Uphill**, **Flat**, and **Downhill** drives.
   - **Standby, Sleep & Sentry Drain Breakdown**: Categorizes parked sessions (`≥ 2h`) into **Deep Sleep**, **Partially Awake**, and **Awake / Sentry** with daily `%` drop and average Watt draw.
   - **Efficiency by Software Version**: Enriches Tesla firmware update history with distance driven, average `Wh/km`, and average temperature per version.
-- **Live Drive / Kiosk Cockpit *(New in v1.1.0)***: Fullscreen-capable real-time cockpit featuring a live-tracking dark GPS map with ongoing route polyline, gear indicator (`P / R / N / D`), live speed, bi-directional power/regen meter, battery & real-world range, climate temps, and 4-wheel PSI over SSE.
 - **Optional Home Assistant Summary API *(New in v1.1.0)***: Set `HA_API_TOKEN` (16+ chars) to enable `GET /api/ha/summary?car_id=<id>` with `X-HA-Token` authentication for lightweight Home Assistant REST sensors and Live Activities.
 - **Strictly Read-Only**: Every PostgreSQL connection executes `SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY;` on connect — the panel cannot modify or corrupt TeslaMate data.
 
@@ -292,7 +291,6 @@ Teknik karmaşıklıktan uzak, ilk kez açan birinin bile zahmetsizce okuyabilec
   - **Eğim ve Yol Profili Verimliliği:** **Yokuş Yukarı**, **Düz Yol** ve **Yokuş Aşağı** sürüşlerde `Wh/km` tüketim kıyası.
   - **Park, Uyku ve Nöbetçi Modu Kaybı:** 2 saat üzeri parkların **Derin Uyku**, **Kısmi Uyanık** ve **Uyanık / Nöbetçi** ayrımında günlük `%` ve `W` tüketim analizi.
   - **Yazılım Sürümüne Göre Tüketim:** Kurulan her Tesla yazılım sürümünde yapılan km, ortalama `Wh/km` ve ortalama dış sıcaklık.
-- **Canlı Sürüş Kokpiti *(v1.1.0 Yeni)***: Tam ekran (Kiosk) destekli canlı GPS haritası, aktif rota çizgisi, vites göstergesi (`P / R / N / D`), anlık hız, çift yönlü güç/rejenerasyon göstergesi, batarya ve 4 teker PSI canlı akışı (SSE).
 
 ### Hızlı Kurulum (Docker Compose)
 

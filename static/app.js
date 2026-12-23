@@ -14,7 +14,6 @@
       navGroupExtended: 'Gelişmiş',
       navTrips: 'Yolculuklar & Harita',
       navInsights: 'Derin Analiz',
-      navLive: 'Canlı Sürüş',
       mnavOverview: 'Özet',
       mnavDrives: 'Sürüşler',
       mnavCharges: 'Şarjlar',
@@ -22,7 +21,6 @@
       mnavStats: 'Analiz',
       mnavTrips: 'Yolculuk',
       mnavInsights: 'Derin',
-      mnavLive: 'Canlı',
       logout: 'Çıkış Yap',
       refresh: 'Yenile',
       close: 'Kapat',
@@ -334,27 +332,6 @@
       colFwEff: 'Ort. Tüketim',
       colFwTemp: 'Ort. Sıcaklık',
       colFwDur: 'Kurulum Süresi',
-      // Live Drive / Kiosk
-      loadingLive: 'Canlı sürüş kokpiti bağlanıyor...',
-      liveTitle: 'Canlı Sürüş Kokpiti',
-      liveDesc: 'Anlık hız, güç/rejenerasyon, batarya, lastik basıncı ve canlı rota haritası',
-      liveFullscreen: 'Tam Ekran (Kiosk)',
-      liveExitFullscreen: 'Tam Ekrandan Çık',
-      liveMqttOn: 'MQTT Canlı Akış Aktif',
-      liveMqttOff: 'Son Veritabanı Konumu',
-      liveOngoingBadge: 'Aktif Sürüş Kaydı',
-      liveLastDriveBadge: 'Son Sürüş Rotası',
-      liveSpeed: 'Anlık Hız',
-      livePower: 'Anlık Güç',
-      liveRegenLbl: 'Rejenerasyon',
-      liveDrawLbl: 'Çekiş',
-      liveIdleLbl: 'Boşta',
-      liveBatCard: 'Batarya & Gerçek Menzil',
-      liveRealEst: (km) => `Gerçek ~${km} km`,
-      liveRatedEst: (km) => `Gösterge ${km} km`,
-      liveTripCard: 'Aktif / Son Sürüş',
-      liveNoTrip: 'Kayıtlı sürüş yok',
-      liveEnvTitle: 'Kabin, Dış Hava ve Lastikler (PSI)',
     },
     en: {
       locale: 'en-US',
@@ -368,7 +345,6 @@
       navGroupExtended: 'Extended',
       navTrips: 'Trips & Heatmap',
       navInsights: 'Deep Insights',
-      navLive: 'Live Drive',
       mnavOverview: 'Overview',
       mnavDrives: 'Drives',
       mnavCharges: 'Charges',
@@ -376,7 +352,6 @@
       mnavStats: 'Stats',
       mnavTrips: 'Trips',
       mnavInsights: 'Insights',
-      mnavLive: 'Live',
       logout: 'Sign Out',
       refresh: 'Refresh',
       close: 'Close',
@@ -688,27 +663,6 @@
       colFwEff: 'Avg. Efficiency',
       colFwTemp: 'Avg. Temp',
       colFwDur: 'Install Time',
-      // Live Drive / Kiosk
-      loadingLive: 'Connecting live drive cockpit...',
-      liveTitle: 'Live Drive Cockpit',
-      liveDesc: 'Real-time speed, power/regen meter, battery, tire pressure, and live GPS map',
-      liveFullscreen: 'Fullscreen (Kiosk)',
-      liveExitFullscreen: 'Exit Fullscreen',
-      liveMqttOn: 'MQTT Live Stream Active',
-      liveMqttOff: 'Last Recorded Position',
-      liveOngoingBadge: 'Ongoing Drive',
-      liveLastDriveBadge: 'Last Drive Route',
-      liveSpeed: 'Speed',
-      livePower: 'Live Power',
-      liveRegenLbl: 'Regen',
-      liveDrawLbl: 'Power',
-      liveIdleLbl: 'Idle',
-      liveBatCard: 'Battery & Real Range',
-      liveRealEst: (km) => `Real ~${km} km`,
-      liveRatedEst: (km) => `Rated ${km} km`,
-      liveTripCard: 'Current / Last Drive',
-      liveNoTrip: 'No recorded drive',
-      liveEnvTitle: 'Climate & Tire Pressure (PSI)',
     },
   };
 
@@ -734,7 +688,6 @@
     statsDays: 365,
     tripsDays: 365,
     insightsDays: 90,
-    liveCtx: null,
     charts: [],
     maps: [],
     drawerCharts: [],
@@ -845,7 +798,6 @@
     state.charts = [];
     state.maps.forEach((m) => { try { m.remove(); } catch {} });
     state.maps = [];
-    state.liveCtx = null;
   }
   function destroyDrawerVisuals() {
     state.drawerCharts.forEach((c) => { try { c.destroy(); } catch {} });
@@ -3053,179 +3005,6 @@
     }
   }
 
-  // ==================== TAB 8: LIVE DRIVE / KIOSK COCKPIT (#8b) ====================
-  function updateLivePowerMeter(kw) {
-    const fill = document.getElementById('livePowerFill');
-    const hint = document.getElementById('livePowerHint');
-    const val = document.getElementById('livePowerVal');
-    const ui = t();
-    const p = kw == null || isNaN(kw) ? 0 : Math.round(kw);
-    if (val) {
-      val.innerHTML = `${p > 0 ? `+${p}` : p}<span class="live-gauge-unit">kW</span>`;
-      val.style.color = p < 0 ? 'var(--green)' : p > 120 ? 'var(--amber)' : 'var(--text)';
-    }
-    if (hint) {
-      hint.textContent = p < 0 ? ui.liveRegenLbl : p > 0 ? ui.liveDrawLbl : ui.liveIdleLbl;
-    }
-    if (fill) {
-      if (p < 0) {
-        const w = Math.min(50, (Math.abs(p) / 85) * 50);
-        fill.style.left = `${50 - w}%`;
-        fill.style.width = `${w}%`;
-        fill.style.background = '#10B981';
-      } else {
-        const w = Math.min(50, (p / 250) * 50);
-        fill.style.left = '50%';
-        fill.style.width = `${w}%`;
-        fill.style.background = p > 120 ? '#F59E0B' : '#38BDF8';
-      }
-    }
-  }
-
-  function updateLiveGear(gear) {
-    const g = (gear || 'P').toUpperCase();
-    document.querySelectorAll('#liveGearStrip .gear-item').forEach((el) => {
-      el.classList.toggle('active', el.dataset.gear === g);
-    });
-  }
-
-  async function renderLive() {
-    const ui = t();
-    const content = document.getElementById('mainContent');
-    content.innerHTML = `<div class="loading-state">${esc(ui.loadingLive)}</div>`;
-
-    const data = await api(`/api/live?car_id=${state.carId}`);
-    const lv = data.live;
-    const drv = data.active_drive;
-    const gear = (data.shift_state || (lv.state === 'driving' ? 'D' : 'P')).toUpperCase();
-    const mqttOn = Boolean(state.bootstrap?.db_stats?.mqtt_connected);
-
-    content.innerHTML = `
-      <div class="live-shell" id="liveCockpit">
-        <div class="page-head" style="margin-bottom:4px">
-          <div>
-            <h1 class="page-title">${esc(ui.liveTitle)}</h1>
-            <p class="page-desc">${esc(ui.liveDesc)}</p>
-          </div>
-          <div class="filter-bar">
-            <span class="state-badge ${esc(lv.state)}" id="liveStateBadge">
-              <span class="status-dot ${esc(lv.state)}"></span>
-              <span>${esc(stateLabel(lv.state))}</span>
-            </span>
-            <div class="gear-strip" id="liveGearStrip">
-              ${['P', 'R', 'N', 'D'].map((g) => `<span class="gear-item ${gear === g ? 'active' : ''}" data-gear="${g}">${g}</span>`).join('')}
-            </div>
-            <span class="chip ${mqttOn ? 'good' : ''}"><span class="live-dot ${mqttOn ? 'on' : ''}"></span><span>${esc(mqttOn ? ui.liveMqttOn : ui.liveMqttOff)}</span></span>
-            <button class="ghost-btn" id="liveFsBtn" type="button">⛶ ${esc(ui.liveFullscreen)}</button>
-          </div>
-        </div>
-
-        <div class="card" style="padding:12px">
-          <div class="card-header" style="margin:0 4px 10px">
-            <div class="card-sub" id="liveLocLabel" style="margin:0;color:var(--text)">${esc(lv.location_name || (lv.latitude ? `${lv.latitude.toFixed(4)}, ${lv.longitude.toFixed(4)}` : ui.noLocation))}</div>
-            ${drv ? `<span class="chip ${drv.is_ongoing ? 'info' : ''}">${esc(drv.is_ongoing ? ui.liveOngoingBadge : ui.liveLastDriveBadge)}</span>` : ''}
-          </div>
-          ${lv.latitude != null && lv.longitude != null
-            ? '<div class="map-box live-map-box" id="liveMapBox"></div>'
-            : `<div class="empty-state">${esc(ui.noLocation)}</div>`}
-        </div>
-
-        <div class="grid-4">
-          <div class="kpi-card">
-            <div class="kpi-label">${esc(ui.liveSpeed)}</div>
-            <div class="live-gauge-val" id="liveSpeedVal">${fmtInt(lv.speed_kmh ?? 0)}<span class="live-gauge-unit">${esc(ui.speedUnit)}</span></div>
-            <div class="kpi-hint">${lv.elevation != null ? esc(ui.altitudeM(fmtInt(lv.elevation))) : ''}</div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-label">${esc(ui.livePower)}</div>
-            <div class="live-gauge-val" id="livePowerVal">${fmtInt(lv.power_kw ?? 0)}<span class="live-gauge-unit">kW</span></div>
-            <div class="power-meter-track">
-              <div class="power-meter-zero"></div>
-              <div class="power-meter-fill" id="livePowerFill"></div>
-            </div>
-            <div class="kpi-hint" id="livePowerHint" style="margin-top:6px">—</div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-label">${esc(ui.liveBatCard)}</div>
-            <div class="live-gauge-val" id="liveSocVal" style="color:${batColor(lv.battery_level)}">${lv.battery_level ?? '—'}<span class="live-gauge-unit">%</span></div>
-            <div class="kpi-hint" id="liveRangeSub">
-              ${data.real_range_now_km != null ? esc(ui.liveRealEst(fmtInt(data.real_range_now_km))) : ''}
-              ${lv.range_km != null ? ` · ${esc(ui.liveRatedEst(fmtInt(lv.range_km)))}` : ''}
-            </div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-label">${esc(ui.liveTripCard)}</div>
-            <div class="live-gauge-val" style="font-size:34px;padding-top:6px">${drv ? `${fmt1(drv.distance_km)}<span class="live-gauge-unit">km</span>` : '—'}</div>
-            <div class="kpi-hint">${drv ? `${fmtDuration(drv.duration_min)}${drv.start_address ? ` · ${esc(drv.start_address)}` : ''}` : esc(ui.liveNoTrip)}</div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header" style="margin-bottom:12px">
-            <div class="card-title">${esc(ui.liveEnvTitle)}</div>
-            <div class="chips-row">
-              <span class="chip">${esc(ui.outside)}: <strong id="liveOutsideTemp">${lv.outside_temp != null ? `${fmt1(lv.outside_temp)}°C` : '—'}</strong></span>
-              <span class="chip">${esc(ui.cabin)}: <strong id="liveInsideTemp">${lv.inside_temp != null ? `${fmt1(lv.inside_temp)}°C` : '—'}</strong></span>
-              ${lv.is_climate_on ? `<span class="chip info">${esc(ui.climateOn)}</span>` : ''}
-              ${lv.sentry_mode ? `<span class="chip warn">${esc(ui.sentryOn)}</span>` : ''}
-              ${lv.locked != null ? `<span class="chip ${lv.locked ? 'good' : 'warn'}">${esc(lv.locked ? ui.locked : ui.unlocked)}</span>` : ''}
-            </div>
-          </div>
-          <div class="grid-4">
-            <div class="tpms-cell"><span class="tpms-pos">${esc(ui.fl)}</span><span class="tpms-val" id="liveTpmsFl">${fmtPsi(lv.tpms_fl)}</span></div>
-            <div class="tpms-cell"><span class="tpms-pos">${esc(ui.fr)}</span><span class="tpms-val" id="liveTpmsFr">${fmtPsi(lv.tpms_fr)}</span></div>
-            <div class="tpms-cell"><span class="tpms-pos">${esc(ui.rl)}</span><span class="tpms-val" id="liveTpmsRl">${fmtPsi(lv.tpms_rl)}</span></div>
-            <div class="tpms-cell"><span class="tpms-pos">${esc(ui.rr)}</span><span class="tpms-val" id="liveTpmsRr">${fmtPsi(lv.tpms_rr)}</span></div>
-          </div>
-        </div>
-      </div>
-    `;
-
-    updateLivePowerMeter(lv.power_kw ?? 0);
-
-    const fsBtn = document.getElementById('liveFsBtn');
-    const cockpit = document.getElementById('liveCockpit');
-    if (fsBtn && cockpit) {
-      fsBtn.addEventListener('click', async () => {
-        try {
-          if (!document.fullscreenElement) {
-            await cockpit.requestFullscreen();
-            fsBtn.textContent = `✕ ${ui.liveExitFullscreen}`;
-          } else {
-            await document.exitFullscreen();
-            fsBtn.textContent = `⛶ ${ui.liveFullscreen}`;
-          }
-          setTimeout(() => { state.liveCtx?.map?.invalidateSize(); }, 250);
-        } catch {}
-      });
-    }
-
-    if (lv.latitude != null && lv.longitude != null && window.L) {
-      const map = createDarkMap('liveMapBox', [lv.latitude, lv.longitude], 15);
-      if (map) {
-        const pathPts = (drv && drv.path && drv.path.length >= 2) ? drv.path : [[lv.latitude, lv.longitude]];
-        const poly = window.L.polyline(pathPts, { color: '#38BDF8', weight: 3.5, opacity: 0.9 }).addTo(map);
-        const icon = window.L.divIcon({ className: 'live-pulse-marker', iconSize: [16, 16], iconAnchor: [8, 8] });
-        const marker = window.L.marker([lv.latitude, lv.longitude], { icon }).addTo(map);
-        if (pathPts.length >= 2 && (!drv || !drv.is_ongoing)) {
-          map.fitBounds(poly.getBounds(), { padding: [26, 26], maxZoom: 15 });
-        }
-        state.maps.push(map);
-        state.liveCtx = {
-          map,
-          marker,
-          poly,
-          lat: lv.latitude,
-          lng: lv.longitude,
-          realRange100: data.real_range_100_km,
-        };
-      }
-    }
-  }
-
   // ==================== MODAL HELPERS ====================
   function openDrawer(eyebrow, title) {
     destroyDrawerVisuals();
@@ -3264,7 +3043,6 @@
       else if (state.tab === 'stats') await renderStats();
       else if (state.tab === 'trips') await renderTrips();
       else if (state.tab === 'insights') await renderInsights();
-      else if (state.tab === 'live') await renderLive();
     } catch (e) {
       document.getElementById('mainContent').innerHTML =
         `<div class="empty-state">${esc(t().loadError)}: ${esc(e.message)}</div>`;
@@ -3323,74 +3101,6 @@
             const f = parseFloat(upd.value);
             const el = document.getElementById(tpmsMap[upd.field]);
             if (!isNaN(f) && el) el.textContent = fmtPsi(f);
-          }
-        }
-        if (state.tab === 'live' && upd.car_id === state.carId) {
-          const ui = t();
-          if (upd.field === 'speed') {
-            const n = parseInt(upd.value, 10);
-            const el = document.getElementById('liveSpeedVal');
-            if (!isNaN(n) && el) el.innerHTML = `${fmtInt(n)}<span class="live-gauge-unit">${esc(ui.speedUnit)}</span>`;
-          }
-          if (upd.field === 'power') {
-            const n = parseInt(upd.value, 10);
-            if (!isNaN(n)) updateLivePowerMeter(n);
-          }
-          if (upd.field === 'shift_state') {
-            updateLiveGear(upd.value);
-          }
-          if (upd.field === 'state') {
-            const badge = document.getElementById('liveStateBadge');
-            if (badge) {
-              badge.className = `state-badge ${esc(upd.value)}`;
-              badge.innerHTML = `<span class="status-dot ${esc(upd.value)}"></span><span>${esc(stateLabel(upd.value))}</span>`;
-            }
-          }
-          if (upd.field === 'battery_level') {
-            const n = parseInt(upd.value, 10);
-            const el = document.getElementById('liveSocVal');
-            if (!isNaN(n) && el) {
-              el.innerHTML = `${n}<span class="live-gauge-unit">%</span>`;
-              el.style.color = batColor(n);
-              if (state.liveCtx?.realRange100) {
-                const sub = document.getElementById('liveRangeSub');
-                if (sub) sub.textContent = ui.liveRealEst(fmtInt(state.liveCtx.realRange100 * n / 100));
-              }
-            }
-          }
-          if (upd.field === 'outside_temp') {
-            const f = parseFloat(upd.value);
-            const el = document.getElementById('liveOutsideTemp');
-            if (!isNaN(f) && el) el.textContent = `${fmt1(f)}°C`;
-          }
-          if (upd.field === 'inside_temp') {
-            const f = parseFloat(upd.value);
-            const el = document.getElementById('liveInsideTemp');
-            if (!isNaN(f) && el) el.textContent = `${fmt1(f)}°C`;
-          }
-          const liveTpmsMap = {
-            tpms_pressure_fl: 'liveTpmsFl',
-            tpms_pressure_fr: 'liveTpmsFr',
-            tpms_pressure_rl: 'liveTpmsRl',
-            tpms_pressure_rr: 'liveTpmsRr',
-          };
-          if (liveTpmsMap[upd.field]) {
-            const f = parseFloat(upd.value);
-            const el = document.getElementById(liveTpmsMap[upd.field]);
-            if (!isNaN(f) && el) el.textContent = fmtPsi(f);
-          }
-          if ((upd.field === 'latitude' || upd.field === 'longitude') && state.liveCtx) {
-            const f = parseFloat(upd.value);
-            if (!isNaN(f)) {
-              if (upd.field === 'latitude') state.liveCtx.lat = f;
-              else state.liveCtx.lng = f;
-              if (state.liveCtx.lat != null && state.liveCtx.lng != null) {
-                const pt = [state.liveCtx.lat, state.liveCtx.lng];
-                state.liveCtx.marker.setLatLng(pt);
-                state.liveCtx.poly.addLatLng(pt);
-                state.liveCtx.map.panTo(pt, { animate: true });
-              }
-            }
           }
         }
       } catch {}

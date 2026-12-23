@@ -1,5 +1,5 @@
 name: "DuckHosts Panel for TeslaMate (Rust)"
-version: "1.1.0"
+version: "1.1.1"
 slug: "teslamate_panel"
 description: "Unofficial pure-black Rust web panel — simple Grafana alternative for TeslaMate"
 arch:
