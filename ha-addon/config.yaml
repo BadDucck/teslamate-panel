@@ -1,5 +1,5 @@
 name: "DuckHosts Panel for TeslaMate (Rust)"
-version: "1.0.0"
+version: "1.1.0"
 slug: "teslamate_panel"
 description: "Unofficial pure-black Rust web panel — simple Grafana alternative for TeslaMate"
 arch:
@@ -22,6 +22,7 @@ options:
   mqtt_namespace: ""
   panel_user: ""
   panel_pass: ""
+  ha_api_token: ""
   tz: "Europe/Istanbul"
 schema:
   database_host: str
@@ -34,4 +35,5 @@ schema:
   mqtt_namespace: str?
   panel_user: str?
   panel_pass: password?
+  ha_api_token: password?
   tz: str

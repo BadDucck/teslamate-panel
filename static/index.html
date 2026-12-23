@@ -9,7 +9,7 @@
   <link rel="manifest" href="/static/manifest.json">
   <title>Panel for TeslaMate</title>
   <link rel="stylesheet" href="/static/vendor/leaflet.min.css">
-  <link rel="stylesheet" href="/static/app.css?v=6">
+  <link rel="stylesheet" href="/static/app.css?v=7">
 </head>
 <body>
   <div class="app-shell">
@@ -41,6 +41,21 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16l4-5 4 3 5-7"/></svg>
           <span data-i18n="navStats">İstatistikler</span>
         </button>
+
+        <div class="nav-divider" data-i18n="navGroupExtended">Gelişmiş</div>
+
+        <button class="nav-item" data-tab="trips">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+          <span data-i18n="navTrips">Yolculuklar &amp; Harita</span>
+        </button>
+        <button class="nav-item" data-tab="insights">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          <span data-i18n="navInsights">Derin Analiz</span>
+        </button>
+        <button class="nav-item" data-tab="live">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          <span data-i18n="navLive">Canlı Sürüş</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -70,7 +85,7 @@
       </header>
 
       <main class="content" id="mainContent">
-        <div class="loading-state">...</div>
+        <div class="loading-state" data-i18n="loadingOverview">Araç verileri yükleniyor...</div>
       </main>
 
       <footer class="mobile-brand-footer">
@@ -82,7 +97,7 @@
     </div>
   </div>
 
-  <!-- Mobile Bottom Navigation -->
+  <!-- Mobile Bottom Navigation (horizontally scrollable for 8 clean tabs) -->
   <nav class="mobile-nav" id="mobileNav">
     <button class="mnav-item active" data-tab="overview">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
@@ -104,6 +119,18 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><path d="M7 16l4-5 4 3 5-7"/></svg>
       <span data-i18n="mnavStats">Analiz</span>
     </button>
+    <button class="mnav-item" data-tab="trips">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+      <span data-i18n="mnavTrips">Yolculuk</span>
+    </button>
+    <button class="mnav-item" data-tab="insights">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      <span data-i18n="mnavInsights">Derin</span>
+    </button>
+    <button class="mnav-item" data-tab="live">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+      <span data-i18n="mnavLive">Canlı</span>
+    </button>
   </nav>
 
   <!-- Centered Detail Modal -->
@@ -123,6 +150,6 @@
 
   <script src="/static/vendor/chart.umd.min.js"></script>
   <script src="/static/vendor/leaflet.min.js"></script>
-  <script src="/static/app.js?v=6"></script>
+  <script src="/static/app.js?v=8"></script>
 </body>
 </html>

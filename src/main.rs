@@ -39,6 +39,7 @@ struct AppState {
     pool: PgPool,
     mqtt: MqttHub,
     auth: AuthManager,
+    ha_api_token: Option<String>,
 }
 
 #[tokio::main]
@@ -73,6 +74,7 @@ async fn main() {
 
     let panel_user = std::env::var("PANEL_USER").ok().filter(|s| !s.trim().is_empty());
     let panel_pass = std::env::var("PANEL_PASS").ok().filter(|s| !s.is_empty());
+    let ha_api_token = std::env::var("HA_API_TOKEN").ok().filter(|s| s.len() >= 16);
     let data_dir = std::env::var("DATA_DIR").unwrap_or_else(|_| "/data".into());
 
     let pg_opts = PgConnectOptions::new()
@@ -84,7 +86,7 @@ async fn main() {
 
     info!("Connecting read-only to PostgreSQL {db_host}:{db_port}/{db_name}...");
     let pool = PgPoolOptions::new()
-        .max_connections(4)
+        .max_connections(8)
         .min_connections(1)
         .acquire_timeout(Duration::from_secs(10))
         .idle_timeout(Duration::from_secs(300))
@@ -105,10 +107,16 @@ async fn main() {
         info!("First-run setup active: visit /setup to create your initial admin account.");
     }
 
-    let state = Arc::new(AppState { pool, mqtt, auth });
+    let state = Arc::new(AppState {
+        pool,
+        mqtt,
+        auth,
+        ha_api_token,
+    });
 
     let app = Router::new()
         .route("/health", get(health_handler))
+        .route("/api/ha/summary", get(api_ha_summary))
         .route("/setup", get(setup_page))
         .route("/login", get(login_page))
         .route("/api/auth/status", get(api_auth_status))
@@ -124,6 +132,9 @@ async fn main() {
         .route("/api/charges/:id", get(api_charge_detail))
         .route("/api/battery", get(api_battery))
         .route("/api/stats", get(api_stats))
+        .route("/api/insights", get(api_insights))
+        .route("/api/trips", get(api_trips))
+        .route("/api/live", get(api_live))
         .route("/api/stream", get(api_stream))
         .route("/static/app.css", get(serve_css))
         .route("/static/app.js", get(serve_js))
@@ -166,6 +177,157 @@ async fn health_handler(State(state): State<Arc<AppState>>) -> impl IntoResponse
             "db": if db_ok { "ok" } else { "error" }
         })),
     )
+}
+
+fn ct_eq_str(a: &str, b: &str) -> bool {
+    let ab = a.as_bytes();
+    let bb = b.as_bytes();
+    if ab.len() != bb.len() {
+        return false;
+    }
+    let mut diff = 0u8;
+    for (x, y) in ab.iter().zip(bb.iter()) {
+        diff |= x ^ y;
+    }
+    diff == 0
+}
+
+#[derive(Deserialize)]
+struct HaSummaryQuery {
+    car_id: Option<i64>,
+}
+
+async fn api_ha_summary(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Query(q): Query<HaSummaryQuery>,
+) -> Response {
+    let Some(expected) = state.ha_api_token.as_deref() else {
+        return (
+            StatusCode::NOT_FOUND,
+            Json(serde_json::json!({ "error": "disabled" })),
+        )
+            .into_response();
+    };
+    let provided = headers
+        .get("x-ha-token")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("");
+    if !ct_eq_str(provided, expected) {
+        return (
+            StatusCode::UNAUTHORIZED,
+            Json(serde_json::json!({ "error": "unauthorized" })),
+        )
+            .into_response();
+    }
+
+    let bootstrap = match db::get_bootstrap(&state.pool, &state.mqtt).await {
+        Ok(b) => b,
+        Err(e) => {
+            error!("ha summary bootstrap error: {e}");
+            return (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(serde_json::json!({ "error": "database_error" })),
+            )
+                .into_response();
+        }
+    };
+    let Some(car) = q
+        .car_id
+        .and_then(|id| bootstrap.cars.iter().find(|c| c.id == id))
+        .or_else(|| bootstrap.cars.first())
+    else {
+        return (
+            StatusCode::NOT_FOUND,
+            Json(serde_json::json!({ "error": "no_cars" })),
+        )
+            .into_response();
+    };
+
+    match db::get_overview(&state.pool, &state.mqtt, car.id).await {
+        Ok(ov) => {
+            let lv = ov.live;
+            let state_tr = match lv.state.as_str() {
+                "driving" => "Sürüşte",
+                "charging" => "Şarj Oluyor",
+                "online" => "Çevrimiçi",
+                "asleep" => "Uykuda",
+                "suspended" => "Uykuya Geçiyor",
+                "offline" => "Çevrimdışı",
+                "updating" => "Güncelleniyor",
+                _ => "Bilinmiyor",
+            };
+            let loc = lv
+                .location_name
+                .as_deref()
+                .filter(|s| !s.trim().is_empty())
+                .map(|s| s.to_string())
+                .unwrap_or_else(|| match (lv.latitude, lv.longitude) {
+                    (Some(la), Some(lo)) => format!("{la:.4}, {lo:.4}"),
+                    _ => "Bilinmiyor".to_string(),
+                });
+            let doors_open = lv.doors_open.unwrap_or(false)
+                || lv.trunk_open.unwrap_or(false)
+                || lv.frunk_open.unwrap_or(false);
+            let is_charging = lv.state == "charging"
+                || lv
+                    .charging_state
+                    .as_deref()
+                    .is_some_and(|s| s.eq_ignore_ascii_case("charging"));
+            let time_to_full_min = if is_charging {
+                lv.time_to_full_charge
+                    .filter(|h| *h >= 0.0)
+                    .map(|h| (h * 60.0).round() as i64)
+            } else {
+                None
+            };
+            Json(serde_json::json!({
+                "car_id": car.id,
+                "car_name": car.name,
+                "state": lv.state,
+                "state_tr": state_tr,
+                "is_charging": is_charging,
+                "charging_state": lv.charging_state,
+                "battery_level": lv.battery_level,
+                "usable_battery_level": lv.usable_battery_level,
+                "charge_limit_soc": lv.charge_limit_soc,
+                "range_km": lv.range_km.map(|v| v.round() as i64),
+                "odometer_km": lv.odometer_km.map(|v| v.round() as i64),
+                "outside_temp": lv.outside_temp.map(|v| (v * 10.0).round() / 10.0),
+                "inside_temp": lv.inside_temp.map(|v| (v * 10.0).round() / 10.0),
+                "locked": lv.locked.unwrap_or(true),
+                "sentry_mode": lv.sentry_mode.unwrap_or(false),
+                "is_climate_on": lv.is_climate_on.unwrap_or(false),
+                "plugged_in": lv.plugged_in.unwrap_or(false),
+                "doors_open": doors_open,
+                "speed_kmh": lv.speed_kmh.unwrap_or(0),
+                "charger_power_kw": if is_charging { lv.charger_power_kw.unwrap_or(0) } else { 0 },
+                "charge_type": if is_charging { lv.charge_type } else { None },
+                "charger_phases": lv.charger_phases,
+                "charger_voltage": lv.charger_voltage,
+                "charger_current": lv.charger_current,
+                "time_to_full_charge_hours": if is_charging { lv.time_to_full_charge } else { None },
+                "time_to_full_charge_min": time_to_full_min,
+                "charge_energy_added_kwh": lv.charge_energy_added.map(|v| (v * 100.0).round() / 100.0),
+                "location_name": loc,
+                "firmware": lv.firmware,
+                "battery_health_pct": ov.kpis.battery_health_pct.map(|v| (v * 10.0).round() / 10.0),
+                "tpms_fl": lv.tpms_fl,
+                "tpms_fr": lv.tpms_fr,
+                "tpms_rl": lv.tpms_rl,
+                "tpms_rr": lv.tpms_rr,
+            }))
+            .into_response()
+        }
+        Err(e) => {
+            error!("ha summary overview error: {e}");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(serde_json::json!({ "error": "database_error" })),
+            )
+                .into_response()
+        }
+    }
 }
 
 async fn index_page(State(state): State<Arc<AppState>>, headers: HeaderMap) -> Response {
@@ -531,6 +693,71 @@ async fn api_stats(
         Ok(data) => Json(data).into_response(),
         Err(e) => {
             error!("stats error: {e}");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(serde_json::json!({ "error": "database_error" })),
+            )
+                .into_response()
+        }
+    }
+}
+
+async fn api_insights(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Query(q): Query<StatsQuery>,
+) -> Response {
+    if let Err(r) = require_auth(&state, &headers) {
+        return r;
+    }
+    let days = q.days.filter(|&d| d > 0);
+    match db::get_insights(&state.pool, q.car_id, days).await {
+        Ok(data) => Json(data).into_response(),
+        Err(e) => {
+            error!("insights error: {e}");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(serde_json::json!({ "error": "database_error" })),
+            )
+                .into_response()
+        }
+    }
+}
+
+async fn api_trips(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Query(q): Query<StatsQuery>,
+) -> Response {
+    if let Err(r) = require_auth(&state, &headers) {
+        return r;
+    }
+    let days = q.days.filter(|&d| d > 0);
+    match db::get_trips_and_map(&state.pool, q.car_id, days).await {
+        Ok(data) => Json(data).into_response(),
+        Err(e) => {
+            error!("trips error: {e}");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(serde_json::json!({ "error": "database_error" })),
+            )
+                .into_response()
+        }
+    }
+}
+
+async fn api_live(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Query(q): Query<CarQuery>,
+) -> Response {
+    if let Err(r) = require_auth(&state, &headers) {
+        return r;
+    }
+    match db::get_live_cockpit(&state.pool, &state.mqtt, q.car_id).await {
+        Ok(data) => Json(data).into_response(),
+        Err(e) => {
+            error!("live cockpit error: {e}");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(serde_json::json!({ "error": "database_error" })),

@@ -11,11 +11,18 @@
       navCharges: 'Şarjlar',
       navBattery: 'Batarya Sağlığı',
       navStats: 'İstatistikler',
+      navGroupExtended: 'Gelişmiş',
+      navTrips: 'Yolculuklar & Harita',
+      navInsights: 'Derin Analiz',
+      navLive: 'Canlı Sürüş',
       mnavOverview: 'Özet',
       mnavDrives: 'Sürüşler',
       mnavCharges: 'Şarjlar',
       mnavBattery: 'Batarya',
       mnavStats: 'Analiz',
+      mnavTrips: 'Yolculuk',
+      mnavInsights: 'Derin',
+      mnavLive: 'Canlı',
       logout: 'Çıkış Yap',
       refresh: 'Yenile',
       close: 'Kapat',
@@ -244,6 +251,110 @@
       updatesTitle: 'Yazılım Güncelleme Geçmişi',
       updatesSub: 'Araca kurulan Tesla yazılım sürümleri',
       noUpdates: 'Yazılım güncelleme kaydı yok.',
+      // Trips, Heatmap & Calendar
+      loadingTrips: 'Yolculuklar, ısı haritası ve takvim hazırlanıyor...',
+      tripsTitle: 'Yolculuklar ve Isı Haritası',
+      tripsDesc: 'Yıllık sürüş takvimi, rota yoğunluk ısı haritası ve şarj molalarıyla gruplanmış uzun yollar.',
+      calTitle: '365 Günlük Sürüş Aktivite Takvimi',
+      calSub: 'Her kare bir günü gösterir; renk koyulaştıkça o gün yapılan mesafe artar',
+      calHoverHint: 'Detay için bir günün üzerine gelin',
+      calDayReadout: (dt, km, d, kwh) => `${dt}  ·  ${km} km  ·  ${d} sürüş  ·  ${kwh} kWh`,
+      calNoDriveDay: (dt) => `${dt}  ·  Sürüş yok`,
+      calActiveDays: 'Aktif Sürüş Günü',
+      calActiveSub: (s) => `En uzun seri: ${s} gün`,
+      calStreakNow: (s) => `Mevcut seri: ${s} gün`,
+      calTotal365: 'Son 365 Gün Mesafe',
+      calDrives365: (d) => `${d} sürüş kaydı`,
+      calHours365: 'Direksiyon Süresi',
+      calHoursSub: 'Son 1 yıl toplam sürüş',
+      calBusiest: 'En Aktif Gün',
+      calLess: 'Az',
+      calMore: 'Çok',
+      calDaysShort: ['Pzt', '', 'Çar', '', 'Cum', '', 'Paz'],
+      monthsShort: ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'],
+      heatmapTitle: 'Sürüş Isı Haritası',
+      heatmapSub: 'En sık geçtiğiniz güzergahların ve bölgelerin yoğunluk haritası',
+      heatmapSamples: (n) => `${n} GPS noktası`,
+      heatmapLow: 'Seyrek',
+      heatmapHigh: 'Yoğun',
+      groupedTripsTitle: 'Gruplanmış Uzun Yollar (Trips)',
+      groupedTripsSub: 'Kısa duraklar ve şarj molalarıyla birbirine bağlanan sürüşler — detay için tıklayın',
+      tripLegsBadge: (d) => `${d} sürüş`,
+      tripChgBadge: (c) => `${c} şarj molası`,
+      tripTotalDur: 'Toplam Süre',
+      tripDriveChgDur: (d, c) => c > 0 ? `${d} sürüş · ${c} şarj` : `${d} sürüş`,
+      noTripsData: 'Seçili dönemde gruplanmış uzun yolculuk bulunamadı.',
+      tripDetailEyebrow: 'YOLCULUK DETAYI',
+      tripDetailTitle: (i, dt) => `YOLCULUK #${i} · ${dt}`,
+      tripTimelineTitle: 'Yolculuk Akışı (Sürüşler ve Şarj Molaları)',
+      tripTimelineSub: 'Harita veya şarj eğrisini açmak için herhangi bir adıma tıklayın',
+      tripChargeAdded: (k) => `+${k} kWh şarj`,
+      // Deep Insights
+      loadingInsights: 'Derin analiz verileri hesaplanıyor...',
+      insightsTitle: 'Derin Analiz',
+      insightsDesc: 'Gerçek sürüş menzili, lastik basınç trendi, eğim verimliliği, nöbetçi/park kaybı ve yazılım tüketimi.',
+      periodsInsights: { 30: '30 Gün', 90: '90 Gün', 365: '1 Yıl', 0: 'Tümü' },
+      realRangeTitle: 'Gerçek Menzil vs Fabrika Menzili',
+      realRangeSub: 'Fabrika referansı yerine son dönemdeki gerçek sürüş ortalamanıza göre hesaplanan menzil',
+      realRange100: 'Gerçek %100 Menzil',
+      ratedRange100: 'Gösterge %100 Menzil',
+      realRangeNow: 'Şu Anki Gerçek Menzil',
+      ratedRangeNow: 'Gösterge Menzili',
+      realRangeExplain: (km, wh, rated) => `Son <strong>${km} km</strong> sürüş ortalamanız <strong>${wh} Wh/km</strong> (fabrika referansı ${rated} Wh/km). Bu tempoda tam dolu batarya ile gerçek menzil tahmini yukarıdaki gibidir.`,
+      realRangeDiffPos: (d) => `Fabrika tahmininden +${d} km daha verimli`,
+      realRangeDiffNeg: (d) => `Fabrika tahmininden ${d} km fark`,
+      tpmsHistTitle: 'Lastik Basınç (TPMS) Geçmişi (PSI)',
+      tpmsHistSub: '4 lastiğin günlük ortalama PSI değişimi ve erken kaçak takibi',
+      tpmsOkMsg: '4 lastik basıncı dengeli görünüyor — anormal tekil düşüş tespit edilmedi.',
+      tpmsWarnLow: (w, psi) => `Düşük basınç uyarısı: ${w} lastiği ${psi} psi (36 psi altında). Kontrol etmeniz önerilir.`,
+      tpmsWarnImbalance: (w, psi, avg, diff) => `Dengesizlik / olası kaçak uyarısı: ${w} (${psi} psi), diğer 3 lastik ortalamasından (${avg} psi) ${diff} psi daha düşük.`,
+      tpmsEmpty: 'Bu dönem için lastik basıncı (TPMS) geçmiş kaydı bulunamadı.',
+      terrainTitle: 'Eğim ve Yol Profiline Göre Verimlilik',
+      terrainSub: 'Düz yol, tırmanış ve iniş sürüşlerinde ortalama enerji tüketimi (Wh/km)',
+      terrainLabels: { uphill: 'Yokuş Yukarı', flat: 'Düz Yol', downhill: 'Yokuş Aşağı' },
+      terrainMeta: (km, d, spd) => `${km} km · ${d} sürüş · ort. ${spd} km/s`,
+      terrainElevMeta: (a, d) => `+${a} m / -${d} m`,
+      drainBreakTitle: 'Park, Uyku ve Nöbetçi Modu Kaybı',
+      drainBreakSub: '2 saatten uzun park dönemlerinin uyku oranına göre ayrıştırılmış enerji kaybı',
+      drainModes: { asleep: 'Derin Uyku', mixed: 'Kısmi Uyanık', awake_sentry: 'Uyanık / Nöbetçi' },
+      drainModeHint: {
+        asleep: 'Uyku oranı ≥ %80 — minimum bekleme tüketimi',
+        mixed: 'Uyku oranı %15–%80 — ara ara uyanma',
+        awake_sentry: 'Uyku oranı < %15 — Nöbetçi Modu / aktif bekleme',
+      },
+      drainPctDay: (p) => `Ort. -%${p} / gün`,
+      drainSessionMeta: (s, h, kwh, w) => `${s} park · ${h} sa · ${kwh} kWh · ort. ${w} W`,
+      colDrainMode: 'Durum',
+      colDrainRate: 'Günlük Kayıp',
+      fwEffTitle: 'Yazılım Sürümlerine Göre Tüketim',
+      fwEffSub: 'Her Tesla yazılım sürümünde yapılan mesafe ve ortalama tüketim karşılaştırması',
+      colFwVer: 'Sürüm',
+      colFwDate: 'Kurulum',
+      colFwDist: 'Mesafe',
+      colFwEff: 'Ort. Tüketim',
+      colFwTemp: 'Ort. Sıcaklık',
+      colFwDur: 'Kurulum Süresi',
+      // Live Drive / Kiosk
+      loadingLive: 'Canlı sürüş kokpiti bağlanıyor...',
+      liveTitle: 'Canlı Sürüş Kokpiti',
+      liveDesc: 'Anlık hız, güç/rejenerasyon, batarya, lastik basıncı ve canlı rota haritası',
+      liveFullscreen: 'Tam Ekran (Kiosk)',
+      liveExitFullscreen: 'Tam Ekrandan Çık',
+      liveMqttOn: 'MQTT Canlı Akış Aktif',
+      liveMqttOff: 'Son Veritabanı Konumu',
+      liveOngoingBadge: 'Aktif Sürüş Kaydı',
+      liveLastDriveBadge: 'Son Sürüş Rotası',
+      liveSpeed: 'Anlık Hız',
+      livePower: 'Anlık Güç',
+      liveRegenLbl: 'Rejenerasyon',
+      liveDrawLbl: 'Çekiş',
+      liveIdleLbl: 'Boşta',
+      liveBatCard: 'Batarya & Gerçek Menzil',
+      liveRealEst: (km) => `Gerçek ~${km} km`,
+      liveRatedEst: (km) => `Gösterge ${km} km`,
+      liveTripCard: 'Aktif / Son Sürüş',
+      liveNoTrip: 'Kayıtlı sürüş yok',
+      liveEnvTitle: 'Kabin, Dış Hava ve Lastikler (PSI)',
     },
     en: {
       locale: 'en-US',
@@ -254,11 +365,18 @@
       navCharges: 'Charges',
       navBattery: 'Battery Health',
       navStats: 'Analytics',
+      navGroupExtended: 'Extended',
+      navTrips: 'Trips & Heatmap',
+      navInsights: 'Deep Insights',
+      navLive: 'Live Drive',
       mnavOverview: 'Overview',
       mnavDrives: 'Drives',
       mnavCharges: 'Charges',
       mnavBattery: 'Battery',
       mnavStats: 'Stats',
+      mnavTrips: 'Trips',
+      mnavInsights: 'Insights',
+      mnavLive: 'Live',
       logout: 'Sign Out',
       refresh: 'Refresh',
       close: 'Close',
@@ -487,6 +605,110 @@
       updatesTitle: 'Software Update History',
       updatesSub: 'Tesla firmware versions installed on this vehicle',
       noUpdates: 'No software updates recorded.',
+      // Trips, Heatmap & Calendar
+      loadingTrips: 'Preparing trips, heatmap, and calendar...',
+      tripsTitle: 'Trips & Driving Heatmap',
+      tripsDesc: '365-day activity calendar, route density heatmap, and multi-leg trips with charge stops.',
+      calTitle: '365-Day Driving Activity Calendar',
+      calSub: 'Each tile represents a day; brighter green means more kilometers driven',
+      calHoverHint: 'Hover over any day for details',
+      calDayReadout: (dt, km, d, kwh) => `${dt}  ·  ${km} km  ·  ${d} drives  ·  ${kwh} kWh`,
+      calNoDriveDay: (dt) => `${dt}  ·  No drives`,
+      calActiveDays: 'Active Driving Days',
+      calActiveSub: (s) => `Longest streak: ${s} days`,
+      calStreakNow: (s) => `Current streak: ${s} days`,
+      calTotal365: 'Last 365 Days Distance',
+      calDrives365: (d) => `${d} logged drives`,
+      calHours365: 'Time Behind Wheel',
+      calHoursSub: 'Total driving in last year',
+      calBusiest: 'Busiest Day',
+      calLess: 'Less',
+      calMore: 'More',
+      calDaysShort: ['Mon', '', 'Wed', '', 'Fri', '', 'Sun'],
+      monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+      heatmapTitle: 'Driving Heatmap',
+      heatmapSub: 'Spatial density of your most frequently driven routes and areas',
+      heatmapSamples: (n) => `${n} GPS samples`,
+      heatmapLow: 'Low',
+      heatmapHigh: 'High',
+      groupedTripsTitle: 'Grouped Road Trips',
+      groupedTripsSub: 'Consecutive drives linked by short stops or charging sessions — click to inspect',
+      tripLegsBadge: (d) => `${d} legs`,
+      tripChgBadge: (c) => `${c} charge stops`,
+      tripTotalDur: 'Total Time',
+      tripDriveChgDur: (d, c) => c > 0 ? `${d} drive · ${c} charge` : `${d} drive`,
+      noTripsData: 'No grouped road trips found in this period.',
+      tripDetailEyebrow: 'TRIP DETAILS',
+      tripDetailTitle: (i, dt) => `TRIP #${i} · ${dt}`,
+      tripTimelineTitle: 'Trip Timeline (Drives & Charge Stops)',
+      tripTimelineSub: 'Click any leg to open the full route map or charging curve',
+      tripChargeAdded: (k) => `+${k} kWh added`,
+      // Deep Insights
+      loadingInsights: 'Calculating deep insights...',
+      insightsTitle: 'Deep Insights',
+      insightsDesc: 'Real-world range estimate, tire pressure trend, terrain efficiency, standby/sentry drain, and firmware efficiency.',
+      periodsInsights: { 30: '30 Days', 90: '90 Days', 365: '1 Year', 0: 'All' },
+      realRangeTitle: 'Real-World Range vs. Rated Range',
+      realRangeSub: 'Projected range calculated from your actual recent consumption rather than factory rating',
+      realRange100: 'Real 100% Range',
+      ratedRange100: 'Rated 100% Range',
+      realRangeNow: 'Real Range Now',
+      ratedRangeNow: 'Rated Range Now',
+      realRangeExplain: (km, wh, rated) => `Based on your last <strong>${km} km</strong> averaging <strong>${wh} Wh/km</strong> (factory reference ${rated} Wh/km).`,
+      realRangeDiffPos: (d) => `+${d} km more efficient than rated`,
+      realRangeDiffNeg: (d) => `${d} km vs rated estimate`,
+      tpmsHistTitle: 'Tire Pressure (TPMS) Trend (PSI)',
+      tpmsHistSub: 'Daily average 4-wheel PSI history with early leak detection',
+      tpmsOkMsg: 'All 4 tires look balanced — no abnormal single-wheel pressure drop detected.',
+      tpmsWarnLow: (w, psi) => `Low pressure alert: ${w} is at ${psi} psi (below 36 psi). Check tire soon.`,
+      tpmsWarnImbalance: (w, psi, avg, diff) => `Pressure imbalance / possible leak: ${w} (${psi} psi) is ${diff} psi below the other 3 tires (${avg} psi).`,
+      tpmsEmpty: 'No TPMS tire pressure history recorded for this period.',
+      terrainTitle: 'Terrain & Grade Efficiency',
+      terrainSub: 'Average energy consumption across flat, uphill, and downhill drives (Wh/km)',
+      terrainLabels: { uphill: 'Uphill', flat: 'Flat', downhill: 'Downhill' },
+      terrainMeta: (km, d, spd) => `${km} km · ${d} drives · avg ${spd} km/h`,
+      terrainElevMeta: (a, d) => `+${a} m / -${d} m`,
+      drainBreakTitle: 'Standby, Sleep & Sentry Drain',
+      drainBreakSub: 'Parked sessions over 2 hours grouped by sleep rate and active standby draw',
+      drainModes: { asleep: 'Deep Sleep', mixed: 'Partially Awake', awake_sentry: 'Awake / Sentry' },
+      drainModeHint: {
+        asleep: 'Sleep rate ≥ 80% — minimal idle draw',
+        mixed: 'Sleep rate 15–80% — periodic wakeups',
+        awake_sentry: 'Sleep rate < 15% — Sentry Mode / active standby',
+      },
+      drainPctDay: (p) => `Avg. -${p}% / day`,
+      drainSessionMeta: (s, h, kwh, w) => `${s} parks · ${h} h · ${kwh} kWh · avg ${w} W`,
+      colDrainMode: 'Mode',
+      colDrainRate: 'Daily Loss',
+      fwEffTitle: 'Efficiency by Software Version',
+      fwEffSub: 'Distance driven and average consumption per installed Tesla firmware',
+      colFwVer: 'Version',
+      colFwDate: 'Installed',
+      colFwDist: 'Distance',
+      colFwEff: 'Avg. Efficiency',
+      colFwTemp: 'Avg. Temp',
+      colFwDur: 'Install Time',
+      // Live Drive / Kiosk
+      loadingLive: 'Connecting live drive cockpit...',
+      liveTitle: 'Live Drive Cockpit',
+      liveDesc: 'Real-time speed, power/regen meter, battery, tire pressure, and live GPS map',
+      liveFullscreen: 'Fullscreen (Kiosk)',
+      liveExitFullscreen: 'Exit Fullscreen',
+      liveMqttOn: 'MQTT Live Stream Active',
+      liveMqttOff: 'Last Recorded Position',
+      liveOngoingBadge: 'Ongoing Drive',
+      liveLastDriveBadge: 'Last Drive Route',
+      liveSpeed: 'Speed',
+      livePower: 'Live Power',
+      liveRegenLbl: 'Regen',
+      liveDrawLbl: 'Power',
+      liveIdleLbl: 'Idle',
+      liveBatCard: 'Battery & Real Range',
+      liveRealEst: (km) => `Real ~${km} km`,
+      liveRatedEst: (km) => `Rated ${km} km`,
+      liveTripCard: 'Current / Last Drive',
+      liveNoTrip: 'No recorded drive',
+      liveEnvTitle: 'Climate & Tire Pressure (PSI)',
     },
   };
 
@@ -510,6 +732,9 @@
     chargesOffset: 0,
     chargesItems: [],
     statsDays: 365,
+    tripsDays: 365,
+    insightsDays: 90,
+    liveCtx: null,
     charts: [],
     maps: [],
     drawerCharts: [],
@@ -527,6 +752,12 @@
   }
   function fmt2(v) {
     return v == null || isNaN(v) ? '—' : new Intl.NumberFormat(t().locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
+  }
+  const BAR_TO_PSI = 14.5037738;
+  function fmtPsi(v) {
+    if (v == null || isNaN(v)) return '—';
+    const psi = v > 10 ? v : v * BAR_TO_PSI;
+    return `${fmt1(psi)} psi`;
   }
   function fmtDate(iso) {
     if (!iso) return '—';
@@ -614,6 +845,7 @@
     state.charts = [];
     state.maps.forEach((m) => { try { m.remove(); } catch {} });
     state.maps = [];
+    state.liveCtx = null;
   }
   function destroyDrawerVisuals() {
     state.drawerCharts.forEach((c) => { try { c.destroy(); } catch {} });
@@ -849,10 +1081,10 @@
           </div>
           <div class="map-box" id="overviewMap" style="height:175px"></div>
           <div class="tpms-grid">
-            <div class="tpms-cell"><span class="tpms-pos">${esc(ui.fl)}</span><span class="tpms-val">${lv.tpms_fl != null ? `${fmt2(lv.tpms_fl)} bar` : '—'}</span></div>
-            <div class="tpms-cell"><span class="tpms-pos">${esc(ui.fr)}</span><span class="tpms-val">${lv.tpms_fr != null ? `${fmt2(lv.tpms_fr)} bar` : '—'}</span></div>
-            <div class="tpms-cell"><span class="tpms-pos">${esc(ui.rl)}</span><span class="tpms-val">${lv.tpms_rl != null ? `${fmt2(lv.tpms_rl)} bar` : '—'}</span></div>
-            <div class="tpms-cell"><span class="tpms-pos">${esc(ui.rr)}</span><span class="tpms-val">${lv.tpms_rr != null ? `${fmt2(lv.tpms_rr)} bar` : '—'}</span></div>
+            <div class="tpms-cell"><span class="tpms-pos">${esc(ui.fl)}</span><span class="tpms-val" id="tpmsFl">${fmtPsi(lv.tpms_fl)}</span></div>
+            <div class="tpms-cell"><span class="tpms-pos">${esc(ui.fr)}</span><span class="tpms-val" id="tpmsFr">${fmtPsi(lv.tpms_fr)}</span></div>
+            <div class="tpms-cell"><span class="tpms-pos">${esc(ui.rl)}</span><span class="tpms-val" id="tpmsRl">${fmtPsi(lv.tpms_rl)}</span></div>
+            <div class="tpms-cell"><span class="tpms-pos">${esc(ui.rr)}</span><span class="tpms-val" id="tpmsRr">${fmtPsi(lv.tpms_rr)}</span></div>
           </div>
         </div>
       </div>
@@ -2198,6 +2430,802 @@
     }
   }
 
+  // ==================== TAB 6: TRIPS, HEATMAP & 365-DAY CALENDAR ====================
+  function buildActivityCalendarHtml(cal, ui) {
+    const map = new Map();
+    let maxKm = 1;
+    for (const d of cal.days || []) {
+      map.set(d.date, d);
+      if (d.distance_km > maxKm) maxKm = d.distance_km;
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const start = new Date(today);
+    start.setDate(start.getDate() - 364);
+    // Align start backward to Monday (Mon=0..Sun=6)
+    const dow = (start.getDay() + 6) % 7;
+    start.setDate(start.getDate() - dow);
+
+    const cells = [];
+    const monthHeaders = [];
+    let lastMonth = -1;
+    let colIdx = 0;
+
+    for (let cur = new Date(start); cur <= today; cur.setDate(cur.getDate() + 1)) {
+      const row = (cur.getDay() + 6) % 7;
+      if (row === 0) {
+        const m = cur.getMonth();
+        if (m !== lastMonth) {
+          monthHeaders.push({ col: colIdx, label: ui.monthsShort[m] });
+          lastMonth = m;
+        }
+        colIdx += 1;
+      }
+      const iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+      const rec = map.get(iso);
+      const km = rec ? rec.distance_km : 0;
+      let lvl = 0;
+      if (km > 0.2) {
+        const ratio = km / Math.max(maxKm, 40);
+        if (ratio >= 0.65 || km >= 180) lvl = 4;
+        else if (ratio >= 0.35 || km >= 90) lvl = 3;
+        else if (ratio >= 0.14 || km >= 35) lvl = 2;
+        else lvl = 1;
+      }
+      cells.push(`<div class="cal-cell ${lvl ? `lvl-${lvl}` : ''}" data-cal-date="${iso}" data-cal-km="${km.toFixed(1)}" data-cal-drives="${rec ? rec.drives : 0}" data-cal-kwh="${rec ? rec.energy_kwh.toFixed(1) : '0.0'}" title="${iso}: ${fmt1(km)} km"></div>`);
+    }
+
+    const monthRow = Array.from({ length: colIdx }, (_, i) => {
+      const hit = monthHeaders.find((mh) => mh.col === i);
+      return `<span>${hit ? esc(hit.label) : ''}</span>`;
+    }).join('');
+
+    return `
+      <div class="cal-outer">
+        <div class="cal-months">${monthRow}</div>
+        <div class="cal-body">
+          <div class="cal-days-lbl">
+            ${ui.calDaysShort.map((d) => `<span>${esc(d)}</span>`).join('')}
+          </div>
+          <div class="cal-grid" id="calGrid">${cells.join('')}</div>
+        </div>
+      </div>
+      <div class="cal-footer">
+        <div class="live-readout" id="calReadout">${esc(ui.calHoverHint)}</div>
+        <div class="cal-scale">
+          <span>${esc(ui.calLess)}</span>
+          <span class="swatch" style="background:#111114;border:1px solid rgba(255,255,255,0.08)"></span>
+          <span class="swatch" style="background:#064E3B"></span>
+          <span class="swatch" style="background:#059669"></span>
+          <span class="swatch" style="background:#10B981"></span>
+          <span class="swatch" style="background:#34D399"></span>
+          <span>${esc(ui.calMore)}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  async function renderTrips() {
+    const ui = t();
+    const content = document.getElementById('mainContent');
+    content.innerHTML = `<div class="loading-state">${esc(ui.loadingTrips)}</div>`;
+
+    const params = new URLSearchParams({ car_id: String(state.carId) });
+    if (state.tripsDays > 0) params.set('days', String(state.tripsDays));
+    const data = await api(`/api/trips?${params.toString()}`);
+    const cal = data.calendar;
+    const hm = data.heatmap;
+    const trips = data.trips || [];
+    const periodKeys = [90, 365, 0];
+
+    content.innerHTML = `
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">${esc(ui.tripsTitle)}</h1>
+          <p class="page-desc">${esc(ui.tripsDesc)}</p>
+        </div>
+        <div class="seg-group" id="tripsPeriod">
+          ${periodKeys.map((d) => `<button class="seg-btn ${state.tripsDays === d ? 'active' : ''}" data-days="${d}">${esc(ui.periodsStats[d])}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:16px">
+        <div class="kpi-card">
+          <div class="kpi-label">${esc(ui.calTotal365)}</div>
+          <div class="kpi-value">${fmtInt(cal.total_km_365d)} km</div>
+          <div class="kpi-hint">${esc(ui.calDrives365(fmtInt(cal.total_drives_365d)))}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">${esc(ui.calActiveDays)}</div>
+          <div class="kpi-value">${fmtInt(cal.active_days)} / 365</div>
+          <div class="kpi-hint">${esc(ui.calActiveSub(fmtInt(cal.longest_streak)))}${cal.current_streak > 0 ? ` · ${esc(ui.calStreakNow(fmtInt(cal.current_streak)))}` : ''}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">${esc(ui.calHours365)}</div>
+          <div class="kpi-value">${fmt1(cal.total_hours_365d)} ${ui.hrUnit}</div>
+          <div class="kpi-hint">${esc(ui.calHoursSub)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">${esc(ui.calBusiest)}</div>
+          <div class="kpi-value">${cal.busiest_km > 0 ? `${fmtInt(cal.busiest_km)} km` : '—'}</div>
+          <div class="kpi-hint">${cal.busiest_date ? esc(cal.busiest_date) : '—'}</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-header">
+          <div>
+            <div class="card-title">${esc(ui.calTitle)}</div>
+            <div class="card-sub">${esc(ui.calSub)}</div>
+          </div>
+        </div>
+        ${buildActivityCalendarHtml(cal, ui)}
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-header">
+          <div>
+            <div class="card-title">${esc(ui.heatmapTitle)}</div>
+            <div class="card-sub">${esc(ui.heatmapSub)}</div>
+          </div>
+          <div class="chart-legend-row">
+            <span class="chip">${esc(ui.heatmapSamples(fmtInt(hm.total_samples)))}</span>
+            <span class="legend-key"><span class="legend-swatch" style="background:#38BDF8"></span>${esc(ui.heatmapLow)}</span>
+            <span class="legend-key"><span class="legend-swatch" style="background:#10B981"></span></span>
+            <span class="legend-key"><span class="legend-swatch" style="background:#F59E0B"></span></span>
+            <span class="legend-key"><span class="legend-swatch" style="background:#EF4444"></span>${esc(ui.heatmapHigh)}</span>
+          </div>
+        </div>
+        ${hm.points && hm.points.length > 0
+          ? '<div class="map-box tall" id="heatmapBox"></div>'
+          : `<div class="empty-state">${esc(ui.noData)}</div>`}
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">${esc(ui.groupedTripsTitle)}</div>
+            <div class="card-sub">${esc(ui.groupedTripsSub)}</div>
+          </div>
+          <span class="chip">${trips.length}</span>
+        </div>
+        <div class="list-head trip-row">
+          <div>${esc(ui.colDate)}</div>
+          <div>${esc(ui.colRoute)}</div>
+          <div class="cell-right">${esc(ui.colDist)}</div>
+          <div class="cell-right">${esc(ui.tripTotalDur)}</div>
+          <div class="cell-right">${esc(ui.colBat)}</div>
+          <div class="cell-right">${esc(ui.colCons)}</div>
+        </div>
+        <div class="data-list" id="tripsList">
+          ${trips.length ? trips.map((tr, i) => `
+            <div class="row-item trip-row" data-trip-idx="${i}">
+              <div>
+                <div class="date-main">${fmtDate(tr.start_date)}</div>
+                <div class="date-sub">${fmtTime(tr.start_date)} → ${fmtTime(tr.end_date)}</div>
+              </div>
+              <div class="route-cell">
+                <div class="route-line">${esc(fmtLoc(tr.start_address))} → ${esc(fmtLoc(tr.end_address))}</div>
+                <div class="trip-badges">
+                  <span class="trip-pill">${esc(ui.tripLegsBadge(tr.drive_count))}</span>
+                  ${tr.charge_count > 0 ? `<span class="trip-pill chg">⚡ ${esc(ui.tripChgBadge(tr.charge_count))} (+${fmt1(tr.energy_charged_kwh)} kWh)</span>` : ''}
+                </div>
+              </div>
+              <div class="cell-right cell-strong">${fmt1(tr.total_distance_km)} km</div>
+              <div class="cell-right">
+                <div class="cell-strong">${fmtDuration(tr.total_duration_min)}</div>
+                <div class="cell-muted">${esc(ui.tripDriveChgDur(fmtDuration(tr.drive_duration_min), tr.charge_duration_min > 0 ? fmtDuration(tr.charge_duration_min) : 0))}</div>
+              </div>
+              <div class="cell-right">
+                <div class="soc-delta">${tr.start_battery ?? '—'}% <span class="soc-arrow">→</span> ${tr.end_battery ?? '—'}%</div>
+                <div class="cell-muted">${fmt1(tr.energy_used_kwh)} kWh</div>
+              </div>
+              <div class="cell-right cell-strong">${tr.wh_per_km != null ? `${fmtInt(tr.wh_per_km)} Wh/km` : '—'}</div>
+            </div>
+          `).join('') : `<div class="empty-state">${esc(ui.noTripsData)}</div>`}
+        </div>
+      </div>
+    `;
+
+    document.querySelectorAll('#tripsPeriod .seg-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.tripsDays = Number(b.dataset.days);
+        renderTrips();
+      });
+    });
+
+    const calGrid = document.getElementById('calGrid');
+    const calReadout = document.getElementById('calReadout');
+    if (calGrid && calReadout) {
+      calGrid.addEventListener('mouseover', (ev) => {
+        const cell = ev.target.closest('.cal-cell[data-cal-date]');
+        if (!cell) return;
+        const km = parseFloat(cell.dataset.calKm || '0');
+        const drv = parseInt(cell.dataset.calDrives || '0', 10);
+        const kwh = parseFloat(cell.dataset.calKwh || '0');
+        calReadout.textContent = km > 0.1
+          ? ui.calDayReadout(cell.dataset.calDate, fmt1(km), drv, fmt1(kwh))
+          : ui.calNoDriveDay(cell.dataset.calDate);
+      });
+    }
+
+    document.querySelectorAll('#tripsList [data-trip-idx]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const tr = trips[Number(el.dataset.tripIdx)];
+        if (tr) openTripDetail(tr);
+      });
+    });
+
+    if (hm.points && hm.points.length > 0 && window.L) {
+      const cLat = hm.center_lat ?? hm.points[0].lat;
+      const cLng = hm.center_lng ?? hm.points[0].lng;
+      const map = createDarkMap('heatmapBox', [cLat, cLng], 10);
+      if (map) {
+        const renderer = window.L.canvas({ padding: 0.5 });
+        const bounds = [];
+        // Draw lowest density first so hotspots glow on top
+        const ordered = [...hm.points].sort((a, b) => a.weight - b.weight);
+        for (const p of ordered) {
+          const w = p.weight;
+          const color = w >= 0.78 ? '#EF4444' : w >= 0.52 ? '#F59E0B' : w >= 0.28 ? '#10B981' : '#38BDF8';
+          const radius = 3.5 + w * 9.5;
+          window.L.circleMarker([p.lat, p.lng], {
+            renderer,
+            radius,
+            stroke: false,
+            fillColor: color,
+            fillOpacity: 0.16 + w * 0.42,
+            interactive: false,
+          }).addTo(map);
+          if (w >= 0.25 || bounds.length < 40) bounds.push([p.lat, p.lng]);
+        }
+        if (bounds.length >= 2) {
+          map.fitBounds(bounds, { padding: [26, 26], maxZoom: 13 });
+        }
+        state.maps.push(map);
+      }
+    }
+  }
+
+  function openTripDetail(tr) {
+    const ui = t();
+    openDrawer(ui.tripDetailTitle(tr.trip_index, fmtDate(tr.start_date)), `${fmtLoc(tr.start_address)} → ${fmtLoc(tr.end_address)}`);
+    const body = document.getElementById('drawerBody');
+    body.innerHTML = `
+      <div class="grid-4">
+        <div class="kpi-card">
+          <div class="kpi-label">${esc(ui.kpiTotalDist)}</div>
+          <div class="kpi-value" style="font-size:21px">${fmt1(tr.total_distance_km)} km</div>
+          <div class="kpi-hint">${esc(ui.tripLegsBadge(tr.drive_count))}${tr.charge_count > 0 ? ` · ${esc(ui.tripChgBadge(tr.charge_count))}` : ''}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">${esc(ui.tripTotalDur)}</div>
+          <div class="kpi-value" style="font-size:21px">${fmtDuration(tr.total_duration_min)}</div>
+          <div class="kpi-hint">${esc(ui.tripDriveChgDur(fmtDuration(tr.drive_duration_min), tr.charge_duration_min > 0 ? fmtDuration(tr.charge_duration_min) : 0))}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">${esc(ui.efficiency)}</div>
+          <div class="kpi-value" style="font-size:21px">${tr.wh_per_km != null ? `${fmtInt(tr.wh_per_km)} Wh/km` : '—'}</div>
+          <div class="kpi-hint">${fmt1(tr.energy_used_kwh)} kWh</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">${esc(ui.batUsage)}</div>
+          <div class="kpi-value" style="font-size:21px">${tr.start_battery ?? '—'}% → ${tr.end_battery ?? '—'}%</div>
+          <div class="kpi-hint">${tr.energy_charged_kwh > 0 ? esc(ui.tripChargeAdded(fmt1(tr.energy_charged_kwh))) : ''}</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">${esc(ui.tripTimelineTitle)}</div>
+            <div class="card-sub">${esc(ui.tripTimelineSub)}</div>
+          </div>
+        </div>
+        <div class="trip-timeline">
+          ${tr.legs.map((leg, idx) => `
+            <div class="trip-leg ${leg.kind === 'charge' ? 'is-charge' : ''}" data-leg-kind="${esc(leg.kind)}" data-leg-id="${leg.id}">
+              <div class="trip-leg-dot">${leg.kind === 'charge' ? '⚡' : idx + 1}</div>
+              <div class="route-cell">
+                <div class="route-line">${esc(leg.title)}</div>
+                <div class="route-sub">${fmtDate(leg.start_date)} ${fmtTime(leg.start_date)} → ${fmtTime(leg.end_date)}${leg.charge_type ? ` · ${esc(leg.charge_type)}` : ''}</div>
+              </div>
+              <div class="cell-right cell-strong">${leg.kind === 'charge' ? `+${fmt1(leg.energy_kwh)} kWh` : `${fmt1(leg.distance_km)} km`}</div>
+              <div class="cell-right cell-muted">${fmtDuration(leg.duration_min)}</div>
+              <div class="cell-right">
+                <div class="soc-delta">${leg.start_battery ?? '—'}% <span class="soc-arrow">→</span> ${leg.end_battery ?? '—'}%</div>
+                ${leg.wh_per_km != null ? `<div class="cell-muted">${fmtInt(leg.wh_per_km)} Wh/km</div>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+
+    body.querySelectorAll('[data-leg-id]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const id = Number(el.dataset.legId);
+        if (el.dataset.legKind === 'charge') openChargeDetail(id);
+        else openDriveDetail(id);
+      });
+    });
+  }
+
+  // ==================== TAB 7: DEEP INSIGHTS (#2 Terrain, #3 Drain, #4 TPMS, #7 Firmware & Real Range) ====================
+  async function renderInsights() {
+    const ui = t();
+    const content = document.getElementById('mainContent');
+    content.innerHTML = `<div class="loading-state">${esc(ui.loadingInsights)}</div>`;
+
+    const params = new URLSearchParams({ car_id: String(state.carId) });
+    if (state.insightsDays > 0) params.set('days', String(state.insightsDays));
+    const data = await api(`/api/insights?${params.toString()}`);
+    const rr = data.real_range;
+    const periodKeys = [30, 90, 365, 0];
+
+    const maxRangeBar = Math.max(rr.real_range_100_km || 0, rr.rated_range_100_km || 0, 100);
+    const realPctBar = rr.real_range_100_km != null ? Math.min(100, (rr.real_range_100_km / maxRangeBar) * 100) : 0;
+    const ratedPctBar = rr.rated_range_100_km != null ? Math.min(100, (rr.rated_range_100_km / maxRangeBar) * 100) : 0;
+    const diffKm = (rr.real_range_100_km != null && rr.rated_range_100_km != null)
+      ? Math.round(rr.real_range_100_km - rr.rated_range_100_km)
+      : null;
+
+    const wheelName = (w) => ({ fl: ui.fl, fr: ui.fr, rl: ui.rl, rr: ui.rr }[w] || w.toUpperCase());
+    let tpmsBannerHtml = '';
+    if (data.tpms_history.length > 0) {
+      if (data.tpms_alert) {
+        const a = data.tpms_alert;
+        const msg = a.reason === 'low'
+          ? ui.tpmsWarnLow(wheelName(a.wheel), fmt1(a.psi))
+          : ui.tpmsWarnImbalance(wheelName(a.wheel), fmt1(a.psi), fmt1(a.peers_avg_psi), fmt1(a.delta_psi));
+        tpmsBannerHtml = `<div class="alert-banner"><span>⚠</span><span>${esc(msg)}</span></div>`;
+      } else {
+        tpmsBannerHtml = `<div class="alert-banner ok"><span>✓</span><span>${esc(ui.tpmsOkMsg)}</span></div>`;
+      }
+    }
+
+    content.innerHTML = `
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">${esc(ui.insightsTitle)}</h1>
+          <p class="page-desc">${esc(ui.insightsDesc)}</p>
+        </div>
+        <div class="seg-group" id="insightsPeriod">
+          ${periodKeys.map((d) => `<button class="seg-btn ${state.insightsDays === d ? 'active' : ''}" data-days="${d}">${esc(ui.periodsInsights[d])}</button>`).join('')}
+        </div>
+      </div>
+
+      <!-- #7 Real-World Range -->
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-header">
+          <div>
+            <div class="card-title">${esc(ui.realRangeTitle)}</div>
+            <div class="card-sub">${esc(ui.realRangeSub)}</div>
+          </div>
+          ${diffKm != null ? `<span class="chip ${diffKm >= 0 ? 'good' : 'warn'}">${esc(diffKm >= 0 ? ui.realRangeDiffPos(diffKm) : ui.realRangeDiffNeg(diffKm))}</span>` : ''}
+        </div>
+        <div class="range-compare-grid">
+          <div class="grid-2">
+            <div class="kpi-card" style="background:#000">
+              <div class="kpi-label">${esc(ui.realRange100)}</div>
+              <div class="kpi-value" style="color:var(--green)">${rr.real_range_100_km != null ? `${fmtInt(rr.real_range_100_km)} km` : '—'}</div>
+              <div class="kpi-hint">${rr.recent_wh_per_km != null ? `${fmtInt(rr.recent_wh_per_km)} Wh/km · ${fmt1(rr.current_capacity_kwh)} kWh` : esc(ui.noData)}</div>
+            </div>
+            <div class="kpi-card" style="background:#000">
+              <div class="kpi-label">${esc(ui.realRangeNow)}</div>
+              <div class="kpi-value" style="color:var(--blue)">${rr.real_range_now_km != null ? `${fmtInt(rr.real_range_now_km)} km` : '—'}</div>
+              <div class="kpi-hint">${rr.current_soc != null ? `%${rr.current_soc} · ${esc(ui.ratedRangeNow)}: ${fmtInt(rr.rated_range_now_km)} km` : ''}</div>
+            </div>
+          </div>
+          <div>
+            <div class="range-bar-row">
+              <div class="range-bar-meta"><span>${esc(ui.realRange100)}</span><strong>${rr.real_range_100_km != null ? `${fmtInt(rr.real_range_100_km)} km` : '—'}</strong></div>
+              <div class="bat-bar-track" style="height:10px"><div class="bat-bar-fill" style="width:${realPctBar}%;background:var(--green)"></div></div>
+            </div>
+            <div class="range-bar-row" style="margin-bottom:12px">
+              <div class="range-bar-meta"><span>${esc(ui.ratedRange100)}</span><strong>${rr.rated_range_100_km != null ? `${fmtInt(rr.rated_range_100_km)} km` : '—'}</strong></div>
+              <div class="bat-bar-track" style="height:10px"><div class="bat-bar-fill" style="width:${ratedPctBar}%;background:#52525B"></div></div>
+            </div>
+            ${rr.recent_wh_per_km != null ? `<div class="plain-note">${ui.realRangeExplain(fmtInt(rr.sample_km), fmtInt(rr.recent_wh_per_km), fmtInt(rr.rated_wh_per_km))}</div>` : ''}
+          </div>
+        </div>
+      </div>
+
+      <!-- #4 TPMS 4-Wheel PSI History -->
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-header">
+          <div>
+            <div class="card-title">${esc(ui.tpmsHistTitle)}</div>
+            <div class="card-sub">${esc(ui.tpmsHistSub)}</div>
+          </div>
+          <div class="chart-legend-row">
+            <span class="legend-key"><span class="legend-line" style="background:#38BDF8"></span>${esc(ui.fl)}</span>
+            <span class="legend-key"><span class="legend-line" style="background:#10B981"></span>${esc(ui.fr)}</span>
+            <span class="legend-key"><span class="legend-line" style="background:#F59E0B"></span>${esc(ui.rl)}</span>
+            <span class="legend-key"><span class="legend-line" style="background:#A78BFA"></span>${esc(ui.rr)}</span>
+          </div>
+        </div>
+        ${tpmsBannerHtml}
+        ${data.tpms_history.length > 0
+          ? '<div class="chart-wrap"><canvas id="tpmsTrendChart"></canvas></div>'
+          : `<div class="empty-state">${esc(ui.tpmsEmpty)}</div>`}
+      </div>
+
+      <!-- #2 Terrain & Grade Efficiency -->
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-header">
+          <div>
+            <div class="card-title">${esc(ui.terrainTitle)}</div>
+            <div class="card-sub">${esc(ui.terrainSub)}</div>
+          </div>
+        </div>
+        ${data.terrain_efficiency.length > 0 ? `
+          <div class="grid-3" style="margin-bottom:16px">
+            ${data.terrain_efficiency.map((tb) => {
+              const color = tb.bucket === 'uphill' ? 'var(--amber)' : tb.bucket === 'downhill' ? 'var(--green)' : 'var(--blue)';
+              return `
+                <div class="kpi-card" style="background:#000">
+                  <div class="kpi-label">${esc(ui.terrainLabels[tb.bucket] || tb.bucket)}</div>
+                  <div class="kpi-value" style="color:${color}">${fmtInt(tb.wh_per_km)} Wh/km</div>
+                  <div class="kpi-hint">${esc(ui.terrainMeta(fmtInt(tb.total_km), fmtInt(tb.drives), fmtInt(tb.avg_speed_kmh)))}</div>
+                  <div class="kpi-hint">${esc(ui.terrainElevMeta(fmtInt(tb.total_ascent_m), fmtInt(tb.total_descent_m)))}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="chart-wrap sm"><canvas id="terrainChart"></canvas></div>
+        ` : `<div class="empty-state">${esc(ui.noData)}</div>`}
+      </div>
+
+      <!-- #3 Park, Sleep & Sentry Drain Breakdown -->
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-header">
+          <div>
+            <div class="card-title">${esc(ui.drainBreakTitle)}</div>
+            <div class="card-sub">${esc(ui.drainBreakSub)}</div>
+          </div>
+          <span class="chip">${fmtInt(data.drain.total_sessions)} · ${fmt1(data.drain.total_kwh)} kWh</span>
+        </div>
+        <div class="grid-3" style="margin-bottom:16px">
+          ${data.drain.buckets.map((b) => {
+            const color = b.mode === 'asleep' ? 'var(--purple)' : b.mode === 'mixed' ? 'var(--blue)' : 'var(--amber)';
+            return `
+              <div class="kpi-card" style="background:#000">
+                <div class="kpi-label">${esc(ui.drainModes[b.mode] || b.mode)}</div>
+                <div class="kpi-value" style="font-size:22px;color:${color}">${b.sessions > 0 ? esc(ui.drainPctDay(fmt1(b.avg_pct_per_day))) : '—'}</div>
+                <div class="kpi-hint">${esc(ui.drainSessionMeta(fmtInt(b.sessions), fmtInt(b.total_hours), fmt1(b.total_kwh), fmtInt(b.avg_power_w)))}</div>
+                <div class="kpi-hint">${esc(ui.drainModeHint[b.mode] || '')}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        ${data.drain.events.length > 0 ? `
+          <div class="list-head drain-row">
+            <div>${esc(ui.colParkPeriod)}</div>
+            <div>${esc(ui.colDrainMode)}</div>
+            <div class="cell-right">${esc(ui.colDur)}</div>
+            <div class="cell-right">${esc(ui.colBatLoss)}</div>
+            <div class="cell-right">${esc(ui.colDrainRate)}</div>
+            <div class="cell-right">${esc(ui.colAvgPow)}</div>
+          </div>
+          <div class="data-list">
+            ${data.drain.events.slice(0, 12).map((ev) => `
+              <div class="row-item static drain-row">
+                <div>
+                  <div class="date-main">${fmtDate(ev.start_date)} ${fmtTime(ev.start_date)}</div>
+                  <div class="date-sub">→ ${fmtDate(ev.end_date)} ${fmtTime(ev.end_date)}</div>
+                </div>
+                <div><span class="drain-mode-badge ${esc(ev.mode)}">${esc(ui.drainModes[ev.mode] || ev.mode)}</span></div>
+                <div class="cell-right cell-strong">${fmt1(ev.duration_hours)} ${ui.hrUnit}</div>
+                <div class="cell-right cell-strong" style="color:${ev.soc_diff >= 3 ? 'var(--red)' : 'var(--text)'}">-${ev.soc_diff}%</div>
+                <div class="cell-right cell-muted">-${fmt1(ev.pct_per_day)}%/g</div>
+                <div class="cell-right cell-muted">${ev.avg_power_w != null ? `${fmtInt(ev.avg_power_w)} W` : '—'}</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : `<div class="empty-state">${esc(ui.noDrainData)}</div>`}
+      </div>
+
+      <!-- #7 Software Update History + Consumption per Firmware -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">${esc(ui.fwEffTitle)}</div>
+            <div class="card-sub">${esc(ui.fwEffSub)}</div>
+          </div>
+        </div>
+        ${data.firmware_stats.length > 0 ? `
+          <div class="list-head fw-row">
+            <div>${esc(ui.colFwVer)}</div>
+            <div>${esc(ui.colFwDate)}</div>
+            <div class="cell-right">${esc(ui.colFwDist)}</div>
+            <div class="cell-right">${esc(ui.colFwEff)}</div>
+            <div class="cell-right">${esc(ui.colFwTemp)}</div>
+            <div class="cell-right">${esc(ui.colFwDur)}</div>
+          </div>
+          <div class="data-list">
+            ${data.firmware_stats.map((fw) => `
+              <div class="row-item static fw-row">
+                <div><span class="badge badge-ver">v${esc(fw.version)}</span></div>
+                <div class="date-main">${fmtDate(fw.start_date)}</div>
+                <div class="cell-right cell-strong">${fmtInt(fw.distance_km)} km</div>
+                <div class="cell-right cell-strong" style="color:${fw.wh_per_km != null && fw.wh_per_km <= 165 ? 'var(--green)' : 'var(--text)'}">${fw.wh_per_km != null ? `${fmtInt(fw.wh_per_km)} Wh/km` : '—'}</div>
+                <div class="cell-right cell-muted">${fw.avg_temp_c != null ? `${fmt1(fw.avg_temp_c)}°C` : '—'}</div>
+                <div class="cell-right cell-muted">${fw.duration_min != null && fw.duration_min > 0 ? `${fw.duration_min} ${ui.minUnit}` : '—'}</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : `<div class="empty-state">${esc(ui.noUpdates)}</div>`}
+      </div>
+    `;
+
+    document.querySelectorAll('#insightsPeriod .seg-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.insightsDays = Number(b.dataset.days);
+        renderInsights();
+      });
+    });
+
+    if (window.Chart) {
+      if (data.tpms_history.length > 0) {
+        const ctx = document.getElementById('tpmsTrendChart').getContext('2d');
+        state.charts.push(
+          new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: data.tpms_history.map((p) => p.date),
+              datasets: [
+                { label: ui.fl, data: data.tpms_history.map((p) => p.fl_psi), borderColor: '#38BDF8', tension: 0.25, pointRadius: 1.5, pointHoverRadius: 5, borderWidth: 2, spanGaps: true },
+                { label: ui.fr, data: data.tpms_history.map((p) => p.fr_psi), borderColor: '#10B981', tension: 0.25, pointRadius: 1.5, pointHoverRadius: 5, borderWidth: 2, spanGaps: true },
+                { label: ui.rl, data: data.tpms_history.map((p) => p.rl_psi), borderColor: '#F59E0B', tension: 0.25, pointRadius: 1.5, pointHoverRadius: 5, borderWidth: 2, spanGaps: true },
+                { label: ui.rr, data: data.tpms_history.map((p) => p.rr_psi), borderColor: '#A78BFA', tension: 0.25, pointRadius: 1.5, pointHoverRadius: 5, borderWidth: 2, spanGaps: true },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false, axis: 'x' },
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: (item) => `${item.dataset.label}: ${fmt1(item.parsed.y)} psi`,
+                    afterBody: (items) => {
+                      const pt = data.tpms_history[items[0].dataIndex];
+                      return pt.outside_temp != null ? [ui.ttOutsideTemp(fmt1(pt.outside_temp))] : [];
+                    },
+                  },
+                },
+              },
+              scales: {
+                y: { ticks: { callback: (v) => `${v} psi` } },
+                x: { ticks: { maxTicksLimit: 8 }, grid: { display: false } },
+              },
+            },
+          })
+        );
+      }
+
+      if (data.terrain_efficiency.length > 0) {
+        const ctx = document.getElementById('terrainChart').getContext('2d');
+        state.charts.push(
+          new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: data.terrain_efficiency.map((tb) => ui.terrainLabels[tb.bucket] || tb.bucket),
+              datasets: [{
+                label: 'Wh/km',
+                data: data.terrain_efficiency.map((tb) => Math.round(tb.wh_per_km)),
+                backgroundColor: data.terrain_efficiency.map((tb) =>
+                  tb.bucket === 'uphill' ? 'rgba(245,158,11,0.82)' : tb.bucket === 'downhill' ? 'rgba(16,185,129,0.82)' : 'rgba(56,189,248,0.82)'
+                ),
+                borderRadius: 8,
+                barPercentage: 0.55,
+              }],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: (item) => {
+                      const tb = data.terrain_efficiency[item.dataIndex];
+                      return ui.ttConsDetail(fmtInt(tb.wh_per_km), fmt1(tb.wh_per_km / 10));
+                    },
+                    afterLabel: (item) => {
+                      const tb = data.terrain_efficiency[item.dataIndex];
+                      return ui.terrainMeta(fmtInt(tb.total_km), fmtInt(tb.drives), fmtInt(tb.avg_speed_kmh));
+                    },
+                  },
+                },
+              },
+              scales: {
+                y: { ticks: { callback: (v) => `${v} Wh/km` } },
+                x: { grid: { display: false } },
+              },
+            },
+          })
+        );
+      }
+    }
+  }
+
+  // ==================== TAB 8: LIVE DRIVE / KIOSK COCKPIT (#8b) ====================
+  function updateLivePowerMeter(kw) {
+    const fill = document.getElementById('livePowerFill');
+    const hint = document.getElementById('livePowerHint');
+    const val = document.getElementById('livePowerVal');
+    const ui = t();
+    const p = kw == null || isNaN(kw) ? 0 : Math.round(kw);
+    if (val) {
+      val.innerHTML = `${p > 0 ? `+${p}` : p}<span class="live-gauge-unit">kW</span>`;
+      val.style.color = p < 0 ? 'var(--green)' : p > 120 ? 'var(--amber)' : 'var(--text)';
+    }
+    if (hint) {
+      hint.textContent = p < 0 ? ui.liveRegenLbl : p > 0 ? ui.liveDrawLbl : ui.liveIdleLbl;
+    }
+    if (fill) {
+      if (p < 0) {
+        const w = Math.min(50, (Math.abs(p) / 85) * 50);
+        fill.style.left = `${50 - w}%`;
+        fill.style.width = `${w}%`;
+        fill.style.background = '#10B981';
+      } else {
+        const w = Math.min(50, (p / 250) * 50);
+        fill.style.left = '50%';
+        fill.style.width = `${w}%`;
+        fill.style.background = p > 120 ? '#F59E0B' : '#38BDF8';
+      }
+    }
+  }
+
+  function updateLiveGear(gear) {
+    const g = (gear || 'P').toUpperCase();
+    document.querySelectorAll('#liveGearStrip .gear-item').forEach((el) => {
+      el.classList.toggle('active', el.dataset.gear === g);
+    });
+  }
+
+  async function renderLive() {
+    const ui = t();
+    const content = document.getElementById('mainContent');
+    content.innerHTML = `<div class="loading-state">${esc(ui.loadingLive)}</div>`;
+
+    const data = await api(`/api/live?car_id=${state.carId}`);
+    const lv = data.live;
+    const drv = data.active_drive;
+    const gear = (data.shift_state || (lv.state === 'driving' ? 'D' : 'P')).toUpperCase();
+    const mqttOn = Boolean(state.bootstrap?.db_stats?.mqtt_connected);
+
+    content.innerHTML = `
+      <div class="live-shell" id="liveCockpit">
+        <div class="page-head" style="margin-bottom:4px">
+          <div>
+            <h1 class="page-title">${esc(ui.liveTitle)}</h1>
+            <p class="page-desc">${esc(ui.liveDesc)}</p>
+          </div>
+          <div class="filter-bar">
+            <span class="state-badge ${esc(lv.state)}" id="liveStateBadge">
+              <span class="status-dot ${esc(lv.state)}"></span>
+              <span>${esc(stateLabel(lv.state))}</span>
+            </span>
+            <div class="gear-strip" id="liveGearStrip">
+              ${['P', 'R', 'N', 'D'].map((g) => `<span class="gear-item ${gear === g ? 'active' : ''}" data-gear="${g}">${g}</span>`).join('')}
+            </div>
+            <span class="chip ${mqttOn ? 'good' : ''}"><span class="live-dot ${mqttOn ? 'on' : ''}"></span><span>${esc(mqttOn ? ui.liveMqttOn : ui.liveMqttOff)}</span></span>
+            <button class="ghost-btn" id="liveFsBtn" type="button">⛶ ${esc(ui.liveFullscreen)}</button>
+          </div>
+        </div>
+
+        <div class="card" style="padding:12px">
+          <div class="card-header" style="margin:0 4px 10px">
+            <div class="card-sub" id="liveLocLabel" style="margin:0;color:var(--text)">${esc(lv.location_name || (lv.latitude ? `${lv.latitude.toFixed(4)}, ${lv.longitude.toFixed(4)}` : ui.noLocation))}</div>
+            ${drv ? `<span class="chip ${drv.is_ongoing ? 'info' : ''}">${esc(drv.is_ongoing ? ui.liveOngoingBadge : ui.liveLastDriveBadge)}</span>` : ''}
+          </div>
+          ${lv.latitude != null && lv.longitude != null
+            ? '<div class="map-box live-map-box" id="liveMapBox"></div>'
+            : `<div class="empty-state">${esc(ui.noLocation)}</div>`}
+        </div>
+
+        <div class="grid-4">
+          <div class="kpi-card">
+            <div class="kpi-label">${esc(ui.liveSpeed)}</div>
+            <div class="live-gauge-val" id="liveSpeedVal">${fmtInt(lv.speed_kmh ?? 0)}<span class="live-gauge-unit">${esc(ui.speedUnit)}</span></div>
+            <div class="kpi-hint">${lv.elevation != null ? esc(ui.altitudeM(fmtInt(lv.elevation))) : ''}</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">${esc(ui.livePower)}</div>
+            <div class="live-gauge-val" id="livePowerVal">${fmtInt(lv.power_kw ?? 0)}<span class="live-gauge-unit">kW</span></div>
+            <div class="power-meter-track">
+              <div class="power-meter-zero"></div>
+              <div class="power-meter-fill" id="livePowerFill"></div>
+            </div>
+            <div class="kpi-hint" id="livePowerHint" style="margin-top:6px">—</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">${esc(ui.liveBatCard)}</div>
+            <div class="live-gauge-val" id="liveSocVal" style="color:${batColor(lv.battery_level)}">${lv.battery_level ?? '—'}<span class="live-gauge-unit">%</span></div>
+            <div class="kpi-hint" id="liveRangeSub">
+              ${data.real_range_now_km != null ? esc(ui.liveRealEst(fmtInt(data.real_range_now_km))) : ''}
+              ${lv.range_km != null ? ` · ${esc(ui.liveRatedEst(fmtInt(lv.range_km)))}` : ''}
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">${esc(ui.liveTripCard)}</div>
+            <div class="live-gauge-val" style="font-size:34px;padding-top:6px">${drv ? `${fmt1(drv.distance_km)}<span class="live-gauge-unit">km</span>` : '—'}</div>
+            <div class="kpi-hint">${drv ? `${fmtDuration(drv.duration_min)}${drv.start_address ? ` · ${esc(drv.start_address)}` : ''}` : esc(ui.liveNoTrip)}</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header" style="margin-bottom:12px">
+            <div class="card-title">${esc(ui.liveEnvTitle)}</div>
+            <div class="chips-row">
+              <span class="chip">${esc(ui.outside)}: <strong id="liveOutsideTemp">${lv.outside_temp != null ? `${fmt1(lv.outside_temp)}°C` : '—'}</strong></span>
+              <span class="chip">${esc(ui.cabin)}: <strong id="liveInsideTemp">${lv.inside_temp != null ? `${fmt1(lv.inside_temp)}°C` : '—'}</strong></span>
+              ${lv.is_climate_on ? `<span class="chip info">${esc(ui.climateOn)}</span>` : ''}
+              ${lv.sentry_mode ? `<span class="chip warn">${esc(ui.sentryOn)}</span>` : ''}
+              ${lv.locked != null ? `<span class="chip ${lv.locked ? 'good' : 'warn'}">${esc(lv.locked ? ui.locked : ui.unlocked)}</span>` : ''}
+            </div>
+          </div>
+          <div class="grid-4">
+            <div class="tpms-cell"><span class="tpms-pos">${esc(ui.fl)}</span><span class="tpms-val" id="liveTpmsFl">${fmtPsi(lv.tpms_fl)}</span></div>
+            <div class="tpms-cell"><span class="tpms-pos">${esc(ui.fr)}</span><span class="tpms-val" id="liveTpmsFr">${fmtPsi(lv.tpms_fr)}</span></div>
+            <div class="tpms-cell"><span class="tpms-pos">${esc(ui.rl)}</span><span class="tpms-val" id="liveTpmsRl">${fmtPsi(lv.tpms_rl)}</span></div>
+            <div class="tpms-cell"><span class="tpms-pos">${esc(ui.rr)}</span><span class="tpms-val" id="liveTpmsRr">${fmtPsi(lv.tpms_rr)}</span></div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    updateLivePowerMeter(lv.power_kw ?? 0);
+
+    const fsBtn = document.getElementById('liveFsBtn');
+    const cockpit = document.getElementById('liveCockpit');
+    if (fsBtn && cockpit) {
+      fsBtn.addEventListener('click', async () => {
+        try {
+          if (!document.fullscreenElement) {
+            await cockpit.requestFullscreen();
+            fsBtn.textContent = `✕ ${ui.liveExitFullscreen}`;
+          } else {
+            await document.exitFullscreen();
+            fsBtn.textContent = `⛶ ${ui.liveFullscreen}`;
+          }
+          setTimeout(() => { state.liveCtx?.map?.invalidateSize(); }, 250);
+        } catch {}
+      });
+    }
+
+    if (lv.latitude != null && lv.longitude != null && window.L) {
+      const map = createDarkMap('liveMapBox', [lv.latitude, lv.longitude], 15);
+      if (map) {
+        const pathPts = (drv && drv.path && drv.path.length >= 2) ? drv.path : [[lv.latitude, lv.longitude]];
+        const poly = window.L.polyline(pathPts, { color: '#38BDF8', weight: 3.5, opacity: 0.9 }).addTo(map);
+        const icon = window.L.divIcon({ className: 'live-pulse-marker', iconSize: [16, 16], iconAnchor: [8, 8] });
+        const marker = window.L.marker([lv.latitude, lv.longitude], { icon }).addTo(map);
+        if (pathPts.length >= 2 && (!drv || !drv.is_ongoing)) {
+          map.fitBounds(poly.getBounds(), { padding: [26, 26], maxZoom: 15 });
+        }
+        state.maps.push(map);
+        state.liveCtx = {
+          map,
+          marker,
+          poly,
+          lat: lv.latitude,
+          lng: lv.longitude,
+          realRange100: data.real_range_100_km,
+        };
+      }
+    }
+  }
+
   // ==================== MODAL HELPERS ====================
   function openDrawer(eyebrow, title) {
     destroyDrawerVisuals();
@@ -2234,6 +3262,9 @@
       else if (state.tab === 'charges') await renderCharges(false);
       else if (state.tab === 'battery') await renderBattery();
       else if (state.tab === 'stats') await renderStats();
+      else if (state.tab === 'trips') await renderTrips();
+      else if (state.tab === 'insights') await renderInsights();
+      else if (state.tab === 'live') await renderLive();
     } catch (e) {
       document.getElementById('mainContent').innerHTML =
         `<div class="empty-state">${esc(t().loadError)}: ${esc(e.message)}</div>`;
@@ -2280,6 +3311,85 @@
             if (badge) {
               badge.className = `state-badge ${esc(upd.value)}`;
               badge.innerHTML = `<span class="status-dot ${esc(upd.value)}"></span><span>${esc(stateLabel(upd.value))}</span>`;
+            }
+          }
+          const tpmsMap = {
+            tpms_pressure_fl: 'tpmsFl',
+            tpms_pressure_fr: 'tpmsFr',
+            tpms_pressure_rl: 'tpmsRl',
+            tpms_pressure_rr: 'tpmsRr',
+          };
+          if (tpmsMap[upd.field]) {
+            const f = parseFloat(upd.value);
+            const el = document.getElementById(tpmsMap[upd.field]);
+            if (!isNaN(f) && el) el.textContent = fmtPsi(f);
+          }
+        }
+        if (state.tab === 'live' && upd.car_id === state.carId) {
+          const ui = t();
+          if (upd.field === 'speed') {
+            const n = parseInt(upd.value, 10);
+            const el = document.getElementById('liveSpeedVal');
+            if (!isNaN(n) && el) el.innerHTML = `${fmtInt(n)}<span class="live-gauge-unit">${esc(ui.speedUnit)}</span>`;
+          }
+          if (upd.field === 'power') {
+            const n = parseInt(upd.value, 10);
+            if (!isNaN(n)) updateLivePowerMeter(n);
+          }
+          if (upd.field === 'shift_state') {
+            updateLiveGear(upd.value);
+          }
+          if (upd.field === 'state') {
+            const badge = document.getElementById('liveStateBadge');
+            if (badge) {
+              badge.className = `state-badge ${esc(upd.value)}`;
+              badge.innerHTML = `<span class="status-dot ${esc(upd.value)}"></span><span>${esc(stateLabel(upd.value))}</span>`;
+            }
+          }
+          if (upd.field === 'battery_level') {
+            const n = parseInt(upd.value, 10);
+            const el = document.getElementById('liveSocVal');
+            if (!isNaN(n) && el) {
+              el.innerHTML = `${n}<span class="live-gauge-unit">%</span>`;
+              el.style.color = batColor(n);
+              if (state.liveCtx?.realRange100) {
+                const sub = document.getElementById('liveRangeSub');
+                if (sub) sub.textContent = ui.liveRealEst(fmtInt(state.liveCtx.realRange100 * n / 100));
+              }
+            }
+          }
+          if (upd.field === 'outside_temp') {
+            const f = parseFloat(upd.value);
+            const el = document.getElementById('liveOutsideTemp');
+            if (!isNaN(f) && el) el.textContent = `${fmt1(f)}°C`;
+          }
+          if (upd.field === 'inside_temp') {
+            const f = parseFloat(upd.value);
+            const el = document.getElementById('liveInsideTemp');
+            if (!isNaN(f) && el) el.textContent = `${fmt1(f)}°C`;
+          }
+          const liveTpmsMap = {
+            tpms_pressure_fl: 'liveTpmsFl',
+            tpms_pressure_fr: 'liveTpmsFr',
+            tpms_pressure_rl: 'liveTpmsRl',
+            tpms_pressure_rr: 'liveTpmsRr',
+          };
+          if (liveTpmsMap[upd.field]) {
+            const f = parseFloat(upd.value);
+            const el = document.getElementById(liveTpmsMap[upd.field]);
+            if (!isNaN(f) && el) el.textContent = fmtPsi(f);
+          }
+          if ((upd.field === 'latitude' || upd.field === 'longitude') && state.liveCtx) {
+            const f = parseFloat(upd.value);
+            if (!isNaN(f)) {
+              if (upd.field === 'latitude') state.liveCtx.lat = f;
+              else state.liveCtx.lng = f;
+              if (state.liveCtx.lat != null && state.liveCtx.lng != null) {
+                const pt = [state.liveCtx.lat, state.liveCtx.lng];
+                state.liveCtx.marker.setLatLng(pt);
+                state.liveCtx.poly.addLatLng(pt);
+                state.liveCtx.map.panTo(pt, { animate: true });
+              }
             }
           }
         }

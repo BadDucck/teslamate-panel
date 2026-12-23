@@ -15,6 +15,7 @@ export MQTT_PORT="$(jq -r '.mqtt_port // 1883' "$OPTIONS")"
 export MQTT_NAMESPACE="$(jq -r '.mqtt_namespace // ""' "$OPTIONS")"
 export PANEL_USER="$(jq -r '.panel_user // ""' "$OPTIONS")"
 export PANEL_PASS="$(jq -r '.panel_pass // ""' "$OPTIONS")"
+export HA_API_TOKEN="$(jq -r '.ha_api_token // ""' "$OPTIONS")"
 export TZ="$(jq -r '.tz // "Europe/Istanbul"' "$OPTIONS")"
 
 exec /usr/local/bin/teslamate-panel

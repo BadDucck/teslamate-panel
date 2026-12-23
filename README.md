@@ -76,7 +76,7 @@ Measured live on a **Raspberry Pi 5 (4 GB)** running a 9M+ row TeslaMate Postgre
 - **Pure OLED Black Interface (`#000000`)**: Crisp hairline borders, tabular numerals, responsive desktop sidebar + mobile bottom navigation bar, and iOS/Android PWA (`Add to Home Screen`) support.
 - **Bilingual (`TR | EN`)**: Instant 1-click Turkish and English switching across all pages, charts, tooltips, and date/number formatting.
 - **First-Run Web Setup (`/setup`)**: On a fresh install with no password configured, the first visitor creates an administrator account directly from the browser. Passwords are salted and stretched (60,000 rounds of HMAC-SHA256) and stored locally in `/data/auth.json` (`0600`).
-- **Overview**: Multi-vehicle switcher, live battery level & charge limit bar, estimated range, climate/lock/sentry/door chips, 4-wheel TPMS tire pressure card, live dark OpenStreetMap location pin, 7-day battery trend, and recent drives & charges.
+- **Overview**: Multi-vehicle switcher, live battery level & charge limit bar, estimated range, climate/lock/sentry/door chips, 4-wheel TPMS tire pressure card (PSI), live dark OpenStreetMap location pin, 7-day battery trend, and recent drives & charges.
 - **Drives**: Period filters (`7d / 30d / 90d / 1y / All`), instant address search, and a centered widescreen detail modal with:
   - Interactive dark route map (keyless OpenStreetMap tiles).
   - Combined **Speed (line) + Power (bi-color acceleration/regen bars)** chart with zero baseline, mode toggles (`All / Speed / Power`), and live hover readout.
@@ -85,6 +85,18 @@ Measured live on a **Raspberry Pi 5 (4 GB)** running a 9M+ row TeslaMate Postgre
 - **Charges**: AC/DC energy breakdown, charging efficiency, cost metrics, and a detail modal featuring the full **Power (kW) & SoC (%)** charging curve with voltage, current, and outdoor temperature in tooltips.
 - **Battery Health**: Compatible with TeslaMate's PostgreSQL schema — health ring, degradation %, estimated usable capacity (kWh) vs. new, 100% projected range, charge cycles, and historical capacity trend over mileage.
 - **Analytics**: Monthly mileage & charging bar chart, efficiency (`Wh/km`) vs. outdoor temperature, efficiency vs. speed bands, vehicle state breakdown, **Standby Drain (Vampire Drain)** for parked sessions > 6 hours, software update history, and most visited destinations.
+- **Trips & Driving Heatmap *(New in v1.1.0)***:
+  - **365-Day Activity Calendar**: GitHub-style daily driving heatmap with active days, streaks, busiest day, and total hours behind the wheel.
+  - **Driving Heatmap**: Interactive dark Leaflet canvas density map of your most driven routes and areas.
+  - **Grouped Road Trips**: Automatically groups consecutive drives separated by short stops or charging sessions into multi-leg trips with an interactive timeline modal (click any drive or charge leg for full details).
+- **Deep Insights *(New in v1.1.0)***:
+  - **Real-World Range vs. Rated Range**: Projects true 100% and current remaining range from your actual recent consumption (`Wh/km`) and usable battery capacity.
+  - **4-Wheel TPMS History (PSI)**: Daily average PSI trend chart across all 4 tires with ambient temperature tooltips and automatic low-pressure / single-wheel leak detection alerts.
+  - **Terrain & Grade Efficiency**: Compares consumption (`Wh/km`), mileage, and elevation gain/loss across **Uphill**, **Flat**, and **Downhill** drives.
+  - **Standby, Sleep & Sentry Drain Breakdown**: Categorizes parked sessions (`≥ 2h`) into **Deep Sleep**, **Partially Awake**, and **Awake / Sentry** with daily `%` drop and average Watt draw.
+  - **Efficiency by Software Version**: Enriches Tesla firmware update history with distance driven, average `Wh/km`, and average temperature per version.
+- **Live Drive / Kiosk Cockpit *(New in v1.1.0)***: Fullscreen-capable real-time cockpit featuring a live-tracking dark GPS map with ongoing route polyline, gear indicator (`P / R / N / D`), live speed, bi-directional power/regen meter, battery & real-world range, climate temps, and 4-wheel PSI over SSE.
+- **Optional Home Assistant Summary API *(New in v1.1.0)***: Set `HA_API_TOKEN` (16+ chars) to enable `GET /api/ha/summary?car_id=<id>` with `X-HA-Token` authentication for lightweight Home Assistant REST sensors and Live Activities.
 - **Strictly Read-Only**: Every PostgreSQL connection executes `SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY;` on connect — the panel cannot modify or corrupt TeslaMate data.
 
 ---
@@ -191,6 +203,7 @@ TZ=Europe/Istanbul \
 | `TZ` | `UTC` | IANA timezone for daily/monthly grouping (e.g., `Europe/Istanbul`, `America/New_York`) |
 | `PANEL_USER` | *(unset)* | Optional env override for username (skips `/setup` when paired with `PANEL_PASS`) |
 | `PANEL_PASS` | *(unset)* | Optional env override for password (leave unset to use interactive `/setup`) |
+| `HA_API_TOKEN` | *(unset)* | Optional token (`>= 16` chars) enabling `GET /api/ha/summary` via `X-HA-Token` header for Home Assistant |
 
 ### Authentication & Password Reset
 
@@ -260,7 +273,7 @@ Teknik karmaşıklıktan uzak, ilk kez açan birinin bile zahmetsizce okuyabilec
 
 - **Türkçe ve İngilizce (`TR | EN`) Dil Desteği:** Üst çubuktan tek tıkla anında dil değiştirme.
 - **İlk Kurulum Ekranı (`/setup`):** Temiz kurulumda paneli ilk kez açtığınızda kullanıcı adı ve şifrenizi tarayıcıdan oluşturabilirsiniz. Şifre tuzlanıp 60.000 tur HMAC-SHA256 ile özetlenerek `/data/auth.json` dosyasında saklanır.
-- **Genel Bakış:** Çoklu araç seçimi, canlı pil seviyesi ve menzil, kilit/klima/nöbetçi/kapı göstergeleri, 4 teker TPMS lastik basıncı, son konum haritası, 7 günlük pil grafiği ve son sürüş/şarjlar.
+- **Genel Bakış:** Çoklu araç seçimi, canlı pil seviyesi ve menzil, kilit/klima/nöbetçi/kapı göstergeleri, 4 teker TPMS lastik basıncı (PSI), son konum haritası, 7 günlük pil grafiği ve son sürüş/şarjlar.
 - **Sürüşler:** Dönem filtreleri, adres arama ve ekranın ortasında açılan geniş detay penceresinde:
   - Karanlık tema interaktif rota haritası,
   - Aynı grafikte **Hız (çizgi) + Güç (çekiş/rejenerasyon iki renkli çubuk)** görünümü (`Tümü / Hız / Güç` seçicili),
@@ -269,6 +282,17 @@ Teknik karmaşıklıktan uzak, ilk kez açan birinin bile zahmetsizce okuyabilec
 - **Şarjlar:** AC/DC enerji dağılımı, şarj verimliliği, maliyet özeti ve oturum bazlı **Güç (kW) & Pil (%)** şarj eğrisi.
 - **Batarya Sağlığı:** TeslaMate veritabanı şemasıyla uyumlu batarya sağlık halkası, degradasyon yüzdesi, tahmini kapasite (kWh), %100 menzil karşılaştırması, şarj döngüsü ve kilometreye göre kapasite grafiği.
 - **İstatistikler:** Aylık mesafe ve şarj grafiği, dış sıcaklık ve hıza göre tüketim (`Wh/km`), araç durum dağılımı, **Park Halinde Pil Kaybı (6 saat+)**, yazılım güncelleme geçmişi ve en sık gidilen yerler.
+- **Yolculuklar & Harita *(v1.1.0 Yeni)***:
+  - **365 Günlük Sürüş Aktivite Takvimi:** GitHub tarzı günlük sürüş ısı takvimi, aktif gün sayısı, en uzun seri ve en yoğun gün özeti.
+  - **Sürüş Isı Haritası:** En sık kullandığınız rotaların ve bölgelerin karanlık harita yoğunluk görünümü.
+  - **Gruplanmış Uzun Yollar (Trips):** Kısa duraklar ve şarj molalarıyla birbirine bağlanan sürüşleri tek yolculukta birleştirme ve tıklanabilir adım zaman çizelgesi.
+- **Derin Analiz *(v1.1.0 Yeni)***:
+  - **Gerçek Menzil vs Fabrika Menzili:** Son dönem gerçek tüketiminize (`Wh/km`) ve kullanılabilir batarya kapasitenize göre gerçek %100 ve anlık menzil tahmini.
+  - **Lastik Basınç (TPMS) Geçmişi (PSI):** 4 lastiğin günlük ortalama PSI trend grafiği + düşük basınç ve tekil lastik kaçak uyarısı.
+  - **Eğim ve Yol Profili Verimliliği:** **Yokuş Yukarı**, **Düz Yol** ve **Yokuş Aşağı** sürüşlerde `Wh/km` tüketim kıyası.
+  - **Park, Uyku ve Nöbetçi Modu Kaybı:** 2 saat üzeri parkların **Derin Uyku**, **Kısmi Uyanık** ve **Uyanık / Nöbetçi** ayrımında günlük `%` ve `W` tüketim analizi.
+  - **Yazılım Sürümüne Göre Tüketim:** Kurulan her Tesla yazılım sürümünde yapılan km, ortalama `Wh/km` ve ortalama dış sıcaklık.
+- **Canlı Sürüş Kokpiti *(v1.1.0 Yeni)***: Tam ekran (Kiosk) destekli canlı GPS haritası, aktif rota çizgisi, vites göstergesi (`P / R / N / D`), anlık hız, çift yönlü güç/rejenerasyon göstergesi, batarya ve 4 teker PSI canlı akışı (SSE).
 
 ### Hızlı Kurulum (Docker Compose)
 
