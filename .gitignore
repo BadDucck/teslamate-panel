@@ -6,3 +6,5 @@ data/
 panel-data/
 *.key
 auth.json
+passkeys.json
+passkeys.json.tmp

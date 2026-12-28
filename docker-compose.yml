@@ -22,6 +22,8 @@ services:
       # Optional: leave unset to use the interactive First-Run Setup screen at /setup
       # - PANEL_USER=admin
       # - PANEL_PASS=your-strong-password
+      # Optional: pin public HTTPS origin for WebAuthn Passkeys (auto-detected if unset)
+      # - PUBLIC_BASE_URL=https://panel.example.com
     ports:
       - "${PANEL_PORT:-3100}:3100"
     volumes:

@@ -1,27 +1,37 @@
 mod auth;
 mod db;
 mod mqtt;
+mod webauthn;
 
-use auth::{AuthManager, SetupError};
+use auth::{
+    default_label_from_ua, now_iso, passkey_provider_name, AuthManager, PasskeyStoreError,
+    SetupError, StoredPasskey, WebAuthnChallenge,
+};
 use axum::extract::{Path, Query, State};
 use axum::http::{header, HeaderMap, HeaderValue, StatusCode};
 use axum::response::sse::{Event, KeepAlive, Sse};
 use axum::response::{IntoResponse, Redirect, Response};
-use axum::routing::{get, post};
+use axum::routing::{delete, get, post};
 use axum::{Json, Router};
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use base64::Engine;
 use futures_util::stream::Stream;
 use mqtt::MqttHub;
+use rand::RngCore;
 use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
 use sqlx::{Executor, PgPool};
 use std::convert::Infallible;
 use std::net::SocketAddr;
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tokio_stream::wrappers::BroadcastStream;
 use tokio_stream::StreamExt;
 use tower_http::compression::CompressionLayer;
 use tracing::{error, info};
+use uuid::Uuid;
+use webauthn::{verify_assertion_response, verify_registration_response};
 
 const INDEX_HTML: &str = include_str!("../static/index.html");
 const LOGIN_HTML: &str = include_str!("../static/login.html");
@@ -124,6 +134,12 @@ async fn main() {
         .route("/api/login", post(api_login))
         .route("/api/logout", post(api_logout))
         .route("/api/me", get(api_me))
+        .route("/api/passkeys", get(api_passkeys_list))
+        .route("/api/passkeys/:id", delete(api_passkey_delete))
+        .route("/api/passkeys/register/options", post(api_passkey_register_options))
+        .route("/api/passkeys/register/verify", post(api_passkey_register_verify))
+        .route("/api/passkeys/login/options", post(api_passkey_login_options))
+        .route("/api/passkeys/login/verify", post(api_passkey_login_verify))
         .route("/api/bootstrap", get(api_bootstrap))
         .route("/api/overview", get(api_overview))
         .route("/api/drives", get(api_drives))
@@ -373,10 +389,19 @@ async fn login_page(State(state): State<Arc<AppState>>, headers: HeaderMap) -> R
 
 async fn api_auth_status(State(state): State<Arc<AppState>>, headers: HeaderMap) -> Response {
     let needs_setup = state.auth.needs_setup().await;
-    let authenticated = !needs_setup && state.auth.user_from_headers(&headers).is_some();
+    let username = if needs_setup {
+        None
+    } else {
+        state.auth.user_from_headers(&headers)
+    };
+    let authenticated = username.is_some();
+    let passkey_count = state.auth.passkey_count().await;
     Json(serde_json::json!({
         "needs_setup": needs_setup,
-        "authenticated": authenticated
+        "authenticated": authenticated,
+        "username": username,
+        "has_passkeys": passkey_count > 0,
+        "passkey_count": passkey_count
     }))
     .into_response()
 }
@@ -389,13 +414,15 @@ struct SetupReq {
 
 async fn api_setup(
     State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
     Json(req): Json<SetupReq>,
 ) -> Response {
+    let is_https = AuthManager::is_https(&headers);
     match state.auth.complete_setup(&req.username, &req.password).await {
         Ok(token) => {
             info!("First-run setup completed for user '{}'.", req.username.trim());
             let mut resp = (StatusCode::OK, Json(serde_json::json!({ "ok": true }))).into_response();
-            if let Ok(hv) = HeaderValue::from_str(&AuthManager::build_session_cookie(&token)) {
+            if let Ok(hv) = HeaderValue::from_str(&AuthManager::build_session_cookie(&token, is_https)) {
                 resp.headers_mut().insert(header::SET_COOKIE, hv);
             }
             resp
@@ -440,6 +467,7 @@ async fn api_login(
             .into_response();
     }
     let ip = AuthManager::client_ip(&headers);
+    let is_https = AuthManager::is_https(&headers);
     match state
         .auth
         .verify_credentials(&ip, req.username.trim(), &req.password)
@@ -447,7 +475,7 @@ async fn api_login(
     {
         Ok(token) => {
             let mut resp = (StatusCode::OK, Json(serde_json::json!({ "ok": true }))).into_response();
-            if let Ok(hv) = HeaderValue::from_str(&AuthManager::build_session_cookie(&token)) {
+            if let Ok(hv) = HeaderValue::from_str(&AuthManager::build_session_cookie(&token, is_https)) {
                 resp.headers_mut().insert(header::SET_COOKIE, hv);
             }
             resp
@@ -474,12 +502,575 @@ async fn api_login(
     }
 }
 
-async fn api_logout() -> Response {
+async fn api_logout(headers: HeaderMap) -> Response {
+    let is_https = AuthManager::is_https(&headers);
     let mut resp = (StatusCode::OK, Json(serde_json::json!({ "ok": true }))).into_response();
-    if let Ok(hv) = HeaderValue::from_str(&AuthManager::build_clear_cookie()) {
+    if let Ok(hv) = HeaderValue::from_str(&AuthManager::build_clear_cookie(is_https)) {
         resp.headers_mut().insert(header::SET_COOKIE, hv);
     }
     resp
+}
+
+// =========================================================================
+// WEBAUTHN PASSKEY (APPLE KEYCHAIN / TOUCH ID / FACE ID) AUTH
+// =========================================================================
+
+fn format_passkey_json(p: &StoredPasskey) -> Value {
+    json!({
+        "id": p.id,
+        "label": if p.label.trim().is_empty() { "Registered Device" } else { p.label.as_str() },
+        "username": if p.username.trim().is_empty() { None } else { Some(p.username.as_str()) },
+        "provider": passkey_provider_name(p.aaguid.as_deref()),
+        "aaguid": p.aaguid,
+        "transports": p.transports,
+        "created_at": p.created_at,
+        "last_used_at": p.last_used_at
+    })
+}
+
+async fn api_passkeys_list(State(state): State<Arc<AppState>>, headers: HeaderMap) -> Response {
+    if let Err(r) = require_auth(&state, &headers) {
+        return r;
+    }
+    let items: Vec<Value> = state
+        .auth
+        .list_passkeys()
+        .await
+        .iter()
+        .map(format_passkey_json)
+        .collect();
+    Json(json!({ "ok": true, "passkeys": items })).into_response()
+}
+
+async fn api_passkey_register_options(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+) -> Response {
+    let active_user = match require_auth(&state, &headers) {
+        Ok(u) => u,
+        Err(r) => return r,
+    };
+    let (rp_id, expected_origin) = match state.auth.resolve_webauthn_rp(&headers) {
+        Ok(pair) => pair,
+        Err(msg) => {
+            return (
+                StatusCode::BAD_REQUEST,
+                Json(json!({ "ok": false, "code": "invalid_origin", "message": msg })),
+            )
+                .into_response();
+        }
+    };
+
+    let mut ch_bytes = [0u8; 32];
+    rand::thread_rng().fill_bytes(&mut ch_bytes);
+    let challenge_b64 = URL_SAFE_NO_PAD.encode(ch_bytes);
+    let challenge_id = Uuid::new_v4().to_string();
+
+    state
+        .auth
+        .store_challenge(
+            challenge_id.clone(),
+            WebAuthnChallenge {
+                challenge_b64: challenge_b64.clone(),
+                kind: "register",
+                rp_id: rp_id.clone(),
+                expected_origin,
+                username: Some(active_user.clone()),
+                created_at: Instant::now(),
+            },
+        )
+        .await;
+
+    let exclude_credentials: Vec<Value> = state
+        .auth
+        .list_passkeys()
+        .await
+        .into_iter()
+        .map(|p| {
+            if p.transports.is_empty() {
+                json!({ "type": "public-key", "id": p.credential_id })
+            } else {
+                json!({ "type": "public-key", "id": p.credential_id, "transports": p.transports })
+            }
+        })
+        .collect();
+
+    let user_handle =
+        URL_SAFE_NO_PAD.encode(format!("teslamate-panel:{active_user}").as_bytes());
+
+    Json(json!({
+        "ok": true,
+        "challengeId": challenge_id,
+        "publicKey": {
+            "challenge": challenge_b64,
+            "rp": {
+                "name": "Panel for TeslaMate",
+                "id": rp_id
+            },
+            "user": {
+                "id": user_handle,
+                "name": active_user,
+                "displayName": format!("Panel for TeslaMate ({active_user})")
+            },
+            "pubKeyCredParams": [
+                { "type": "public-key", "alg": -7 }
+            ],
+            "authenticatorSelection": {
+                "residentKey": "required",
+                "requireResidentKey": true,
+                "userVerification": "required"
+            },
+            "timeout": 120000,
+            "attestation": "none",
+            "excludeCredentials": exclude_credentials
+        }
+    }))
+    .into_response()
+}
+
+async fn api_passkey_register_verify(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(raw): Json<Value>,
+) -> Response {
+    let active_user = match require_auth(&state, &headers) {
+        Ok(u) => u,
+        Err(r) => return r,
+    };
+
+    let challenge_id = raw
+        .get("challengeId")
+        .and_then(|v| v.as_str())
+        .map(str::trim)
+        .unwrap_or("");
+    let Some(stored) = state.auth.take_challenge(challenge_id, "register").await else {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({ "ok": false, "code": "challenge_expired" })),
+        )
+            .into_response();
+    };
+
+    let Some(cred) = raw.get("credential") else {
+        return (
+            StatusCode::UNPROCESSABLE_ENTITY,
+            Json(json!({ "ok": false, "code": "missing_credential" })),
+        )
+            .into_response();
+    };
+    let raw_id = cred
+        .get("rawId")
+        .and_then(|v| v.as_str())
+        .or_else(|| cred.get("id").and_then(|v| v.as_str()))
+        .unwrap_or("");
+    let Some(resp) = cred.get("response") else {
+        return (
+            StatusCode::UNPROCESSABLE_ENTITY,
+            Json(json!({ "ok": false, "code": "missing_response" })),
+        )
+            .into_response();
+    };
+    let client_data_b64 = resp
+        .get("clientDataJSON")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    let attestation_b64 = resp
+        .get("attestationObject")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+
+    let verified = match verify_registration_response(
+        client_data_b64,
+        attestation_b64,
+        raw_id,
+        &stored.challenge_b64,
+        &stored.expected_origin,
+        &stored.rp_id,
+    ) {
+        Ok(v) => v,
+        Err(msg) => {
+            return (
+                StatusCode::BAD_REQUEST,
+                Json(json!({ "ok": false, "code": "verification_failed", "message": msg })),
+            )
+                .into_response();
+        }
+    };
+
+    let ua: String = headers
+        .get(header::USER_AGENT)
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("")
+        .chars()
+        .take(200)
+        .collect();
+
+    let requested_label = raw
+        .get("label")
+        .and_then(|v| v.as_str())
+        .map(str::trim)
+        .unwrap_or("");
+    if requested_label.chars().count() > 80 {
+        return (
+            StatusCode::UNPROCESSABLE_ENTITY,
+            Json(json!({ "ok": false, "code": "label_too_long" })),
+        )
+            .into_response();
+    }
+    let final_label = if requested_label.is_empty() {
+        default_label_from_ua(&ua)
+    } else {
+        requested_label.to_string()
+    };
+
+    let allowed_transports = ["internal", "hybrid", "usb", "nfc", "ble"];
+    let transports: Vec<String> = resp
+        .get("transports")
+        .and_then(|v| v.as_array())
+        .map(|arr| {
+            arr.iter()
+                .filter_map(|x| x.as_str())
+                .filter(|t| allowed_transports.contains(t))
+                .map(str::to_string)
+                .collect()
+        })
+        .unwrap_or_default();
+
+    let owner = stored.username.unwrap_or(active_user);
+    let pk = StoredPasskey {
+        id: Uuid::new_v4().to_string(),
+        credential_id: verified.credential_id_b64,
+        public_key_x: verified.public_key_x_b64,
+        public_key_y: verified.public_key_y_b64,
+        sign_count: verified.sign_count,
+        label: final_label,
+        username: owner,
+        transports,
+        aaguid: verified.aaguid,
+        user_agent: ua,
+        created_at: now_iso(),
+        last_used_at: None,
+    };
+
+    match state.auth.add_passkey(pk).await {
+        Ok(created) => {
+            info!("Registered new passkey '{}' ({})", created.label, created.id);
+            (
+                StatusCode::CREATED,
+                Json(json!({ "ok": true, "passkey": format_passkey_json(&created) })),
+            )
+                .into_response()
+        }
+        Err(PasskeyStoreError::AlreadyRegistered) => (
+            StatusCode::CONFLICT,
+            Json(json!({ "ok": false, "code": "already_registered" })),
+        )
+            .into_response(),
+        Err(PasskeyStoreError::Io(e)) => {
+            error!("passkey persist error: {e}");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(json!({ "ok": false, "code": "io_error" })),
+            )
+                .into_response()
+        }
+        Err(PasskeyStoreError::NotFound) => (
+            StatusCode::NOT_FOUND,
+            Json(json!({ "ok": false, "code": "not_found" })),
+        )
+            .into_response(),
+    }
+}
+
+async fn api_passkey_delete(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Path(passkey_id): Path<String>,
+) -> Response {
+    if let Err(r) = require_auth(&state, &headers) {
+        return r;
+    }
+    match state.auth.delete_passkey(&passkey_id).await {
+        Ok(()) => {
+            info!("Deleted passkey {}", passkey_id);
+            Json(json!({ "ok": true, "id": passkey_id })).into_response()
+        }
+        Err(PasskeyStoreError::NotFound) => (
+            StatusCode::NOT_FOUND,
+            Json(json!({ "ok": false, "code": "not_found" })),
+        )
+            .into_response(),
+        Err(PasskeyStoreError::Io(e)) => {
+            error!("passkey delete io error: {e}");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(json!({ "ok": false, "code": "io_error" })),
+            )
+                .into_response()
+        }
+        Err(PasskeyStoreError::AlreadyRegistered) => (
+            StatusCode::CONFLICT,
+            Json(json!({ "ok": false, "code": "conflict" })),
+        )
+            .into_response(),
+    }
+}
+
+async fn api_passkey_login_options(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    raw_body: Option<Json<Value>>,
+) -> Response {
+    if state.auth.needs_setup().await {
+        return (
+            StatusCode::PRECONDITION_REQUIRED,
+            Json(json!({ "ok": false, "code": "needs_setup" })),
+        )
+            .into_response();
+    }
+    let ip = AuthManager::client_ip(&headers);
+    if let Some(secs) = state.auth.check_ban(&ip).await {
+        return (
+            StatusCode::TOO_MANY_REQUESTS,
+            Json(json!({
+                "ok": false,
+                "code": "rate_limited",
+                "retry_minutes": (secs + 59) / 60,
+                "remaining": 0
+            })),
+        )
+            .into_response();
+    }
+
+    let passkeys = state.auth.list_passkeys().await;
+    if passkeys.is_empty() {
+        return (
+            StatusCode::NOT_FOUND,
+            Json(json!({ "ok": false, "code": "no_passkeys" })),
+        )
+            .into_response();
+    }
+
+    let (rp_id, expected_origin) = match state.auth.resolve_webauthn_rp(&headers) {
+        Ok(pair) => pair,
+        Err(msg) => {
+            return (
+                StatusCode::BAD_REQUEST,
+                Json(json!({ "ok": false, "code": "invalid_origin", "message": msg })),
+            )
+                .into_response();
+        }
+    };
+
+    let conditional = raw_body
+        .as_ref()
+        .and_then(|j| j.get("conditional"))
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
+
+    let mut ch_bytes = [0u8; 32];
+    rand::thread_rng().fill_bytes(&mut ch_bytes);
+    let challenge_b64 = URL_SAFE_NO_PAD.encode(ch_bytes);
+    let challenge_id = Uuid::new_v4().to_string();
+
+    state
+        .auth
+        .store_challenge(
+            challenge_id.clone(),
+            WebAuthnChallenge {
+                challenge_b64: challenge_b64.clone(),
+                kind: "login",
+                rp_id: rp_id.clone(),
+                expected_origin,
+                username: None,
+                created_at: Instant::now(),
+            },
+        )
+        .await;
+
+    let allow_credentials: Vec<Value> = if conditional {
+        vec![]
+    } else {
+        passkeys
+            .into_iter()
+            .map(|p| {
+                if p.transports.is_empty() {
+                    json!({ "type": "public-key", "id": p.credential_id })
+                } else {
+                    json!({ "type": "public-key", "id": p.credential_id, "transports": p.transports })
+                }
+            })
+            .collect()
+    };
+
+    Json(json!({
+        "ok": true,
+        "challengeId": challenge_id,
+        "publicKey": {
+            "challenge": challenge_b64,
+            "rpId": rp_id,
+            "timeout": 120000,
+            "userVerification": "required",
+            "allowCredentials": allow_credentials
+        }
+    }))
+    .into_response()
+}
+
+async fn api_passkey_login_verify(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(raw): Json<Value>,
+) -> Response {
+    if state.auth.needs_setup().await {
+        return (
+            StatusCode::PRECONDITION_REQUIRED,
+            Json(json!({ "ok": false, "code": "needs_setup" })),
+        )
+            .into_response();
+    }
+    let ip = AuthManager::client_ip(&headers);
+    if let Some(secs) = state.auth.check_ban(&ip).await {
+        return (
+            StatusCode::TOO_MANY_REQUESTS,
+            Json(json!({
+                "ok": false,
+                "code": "rate_limited",
+                "retry_minutes": (secs + 59) / 60,
+                "remaining": 0
+            })),
+        )
+            .into_response();
+    }
+
+    let challenge_id = raw
+        .get("challengeId")
+        .and_then(|v| v.as_str())
+        .map(str::trim)
+        .unwrap_or("");
+    let Some(stored) = state.auth.take_challenge(challenge_id, "login").await else {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({ "ok": false, "code": "challenge_expired" })),
+        )
+            .into_response();
+    };
+
+    let Some(cred) = raw.get("credential") else {
+        return (
+            StatusCode::UNPROCESSABLE_ENTITY,
+            Json(json!({ "ok": false, "code": "missing_credential" })),
+        )
+            .into_response();
+    };
+    let cred_id = cred
+        .get("rawId")
+        .and_then(|v| v.as_str())
+        .or_else(|| cred.get("id").and_then(|v| v.as_str()))
+        .map(|s| s.trim().trim_end_matches('='))
+        .unwrap_or("");
+    let Some(resp) = cred.get("response") else {
+        return (
+            StatusCode::UNPROCESSABLE_ENTITY,
+            Json(json!({ "ok": false, "code": "missing_response" })),
+        )
+            .into_response();
+    };
+    let client_data_b64 = resp
+        .get("clientDataJSON")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    let auth_data_b64 = resp
+        .get("authenticatorData")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    let sig_b64 = resp
+        .get("signature")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+
+    let Some(passkey_row) = state.auth.find_passkey_by_credential_id(cred_id).await else {
+        let (remaining, ban_secs) = state.auth.record_failed_attempt(&ip).await;
+        if let Some(secs) = ban_secs {
+            return (
+                StatusCode::TOO_MANY_REQUESTS,
+                Json(json!({
+                    "ok": false,
+                    "code": "rate_limited",
+                    "retry_minutes": (secs + 59) / 60,
+                    "remaining": 0
+                })),
+            )
+                .into_response();
+        }
+        return (
+            StatusCode::UNAUTHORIZED,
+            Json(json!({ "ok": false, "code": "invalid_passkey", "remaining": remaining })),
+        )
+            .into_response();
+    };
+
+    let verified = match verify_assertion_response(
+        client_data_b64,
+        auth_data_b64,
+        sig_b64,
+        &passkey_row.public_key_x,
+        &passkey_row.public_key_y,
+        passkey_row.sign_count,
+        &stored.challenge_b64,
+        &stored.expected_origin,
+        &stored.rp_id,
+    ) {
+        Ok(v) => v,
+        Err(_) => {
+            let (remaining, ban_secs) = state.auth.record_failed_attempt(&ip).await;
+            if let Some(secs) = ban_secs {
+                return (
+                    StatusCode::TOO_MANY_REQUESTS,
+                    Json(json!({
+                        "ok": false,
+                        "code": "rate_limited",
+                        "retry_minutes": (secs + 59) / 60,
+                        "remaining": 0
+                    })),
+                )
+                    .into_response();
+            }
+            return (
+                StatusCode::UNAUTHORIZED,
+                Json(json!({ "ok": false, "code": "verification_failed", "remaining": remaining })),
+            )
+                .into_response();
+        }
+    };
+
+    state.auth.clear_attempts(&ip).await;
+    state
+        .auth
+        .touch_passkey_usage(&passkey_row.id, verified.new_sign_count)
+        .await;
+
+    let owner = if passkey_row.username.trim().is_empty() {
+        state.auth.default_username().await
+    } else {
+        passkey_row.username.clone()
+    };
+    let token = state.auth.issue_token(&owner);
+    let is_https = AuthManager::is_https(&headers);
+
+    let mut http_resp = (
+        StatusCode::OK,
+        Json(json!({
+            "ok": true,
+            "username": owner,
+            "passkeyLabel": passkey_row.label
+        })),
+    )
+        .into_response();
+    if let Ok(hv) = HeaderValue::from_str(&AuthManager::build_session_cookie(&token, is_https)) {
+        http_resp.headers_mut().insert(header::SET_COOKIE, hv);
+    }
+    http_resp
 }
 
 async fn api_me(State(state): State<Arc<AppState>>, headers: HeaderMap) -> Response {

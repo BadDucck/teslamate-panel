@@ -76,6 +76,7 @@ Measured live on a **Raspberry Pi 5 (4 GB)** running a 9M+ row TeslaMate Postgre
 - **Pure OLED Black Interface (`#000000`)**: Crisp hairline borders, tabular numerals, responsive desktop sidebar + mobile bottom navigation bar, and iOS/Android PWA (`Add to Home Screen`) support.
 - **Bilingual (`TR | EN`)**: Instant 1-click Turkish and English switching across all pages, charts, tooltips, and date/number formatting.
 - **First-Run Web Setup (`/setup`)**: On a fresh install with no password configured, the first visitor creates an administrator account directly from the browser. Passwords are salted and stretched (60,000 rounds of HMAC-SHA256) and stored locally in `/data/auth.json` (`0600`).
+- **Passkey / WebAuthn Sign-In *(New in v1.2.0)***: Passwordless one-tap login with **Apple iCloud Keychain (Face ID / Touch ID)**, **Google Password Manager**, **Windows Hello**, **1Password**, and **Bitwarden**. Supports WebAuthn Conditional UI autofill (`autocomplete="username webauthn"`), multi-device passkey management modal inside the panel, automatic reverse-proxy HTTPS detection (`X-Forwarded-Proto` / `PUBLIC_BASE_URL`), and zero heavy WebAuthn crate bloat (built-in RFC 8949 CBOR + `p256` ES256 verifier persisted to `/data/passkeys.json`, `0600`).
 - **Overview**: Multi-vehicle switcher, live battery level & charge limit bar, estimated range, climate/lock/sentry/door chips, 4-wheel TPMS tire pressure card (PSI), live dark OpenStreetMap location pin, 7-day battery trend, and recent drives & charges.
 - **Drives**: Period filters (`7d / 30d / 90d / 1y / All`), instant address search, and a centered widescreen detail modal with:
   - Interactive dark route map (keyless OpenStreetMap tiles).
@@ -198,16 +199,18 @@ TZ=Europe/Istanbul \
 | `MQTT_NAMESPACE` | *(empty)* | Optional TeslaMate MQTT namespace |
 | `HOST` | `0.0.0.0` | Listen address |
 | `PORT` | `3100` | Listen port |
-| `DATA_DIR` | `/data` | Persistent directory storing `auth.json` and `session.key` |
+| `DATA_DIR` | `/data` | Persistent directory storing `auth.json`, `passkeys.json`, and `session.key` |
 | `TZ` | `UTC` | IANA timezone for daily/monthly grouping (e.g., `Europe/Istanbul`, `America/New_York`) |
 | `PANEL_USER` | *(unset)* | Optional env override for username (skips `/setup` when paired with `PANEL_PASS`) |
 | `PANEL_PASS` | *(unset)* | Optional env override for password (leave unset to use interactive `/setup`) |
+| `PUBLIC_BASE_URL` | *(auto)* | Optional public HTTPS origin (e.g. `https://panel.example.com`) to pin WebAuthn Passkeys behind reverse proxies; auto-detected from `Host` + `X-Forwarded-Proto` when unset |
 | `HA_API_TOKEN` | *(unset)* | Optional token (`>= 16` chars) enabling `GET /api/ha/summary` via `X-HA-Token` header for Home Assistant |
 
-### Authentication & Password Reset
+### Authentication, Passkeys & Password Reset
 
 - **First-Run Setup:** When `PANEL_PASS` is unset and `/data/auth.json` does not exist, all routes redirect to `/setup`. Once an account is created, `/setup` permanently locks (`403 Forbidden`).
-- **Brute-Force Protection:** 5 consecutive failed login attempts temporarily block the client IP for 15 minutes.
+- **Passkeys (WebAuthn):** Sign in over HTTPS (or `localhost`), click the key icon (**Passkeys**) in the sidebar or top bar, and register your device with Face ID, Touch ID, Windows Hello, or your password manager. Registered public keys are stored locally in `/data/passkeys.json` (`0600`).
+- **Brute-Force Protection:** 5 consecutive failed password or passkey login attempts temporarily block the client IP for 15 minutes.
 - **Resetting a Forgotten Password:** Delete `/data/auth.json` inside your persistent volume and restart the container. The `/setup` screen will automatically appear again.
 
 ---
@@ -272,6 +275,7 @@ Teknik karmaşıklıktan uzak, ilk kez açan birinin bile zahmetsizce okuyabilec
 
 - **Türkçe ve İngilizce (`TR | EN`) Dil Desteği:** Üst çubuktan tek tıkla anında dil değiştirme.
 - **İlk Kurulum Ekranı (`/setup`):** Temiz kurulumda paneli ilk kez açtığınızda kullanıcı adı ve şifrenizi tarayıcıdan oluşturabilirsiniz. Şifre tuzlanıp 60.000 tur HMAC-SHA256 ile özetlenerek `/data/auth.json` dosyasında saklanır.
+- **Passkey / Geçiş Anahtarı ile Giriş *(v1.2.0 Yeni)***: **Apple iCloud Anahtar Zinciri (Face ID / Touch ID)**, **Google Şifre Yöneticisi**, **Windows Hello**, **1Password** ve **Bitwarden** ile şifre yazmadan tek dokunuşla giriş. Tarayıcı otomatik doldurma (Conditional UI), panel içi çoklu cihaz yönetim penceresi, ters proxy arkasında otomatik HTTPS algılama (`PUBLIC_BASE_URL` isteğe bağlı) ve `/data/passkeys.json` (`0600`) yerel saklama desteği.
 - **Genel Bakış:** Çoklu araç seçimi, canlı pil seviyesi ve menzil, kilit/klima/nöbetçi/kapı göstergeleri, 4 teker TPMS lastik basıncı (PSI), son konum haritası, 7 günlük pil grafiği ve son sürüş/şarjlar.
 - **Sürüşler:** Dönem filtreleri, adres arama ve ekranın ortasında açılan geniş detay penceresinde:
   - Karanlık tema interaktif rota haritası,

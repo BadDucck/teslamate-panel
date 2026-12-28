@@ -21,6 +21,42 @@
       mnavStats: 'Analiz',
       mnavTrips: 'Yolculuk',
       mnavInsights: 'Derin',
+      passkeysNav: 'Geçiş Anahtarları',
+      passkeysEyebrow: 'GÜVENLİK · WEBAUTHN',
+      passkeysTitle: 'Anahtar Zinciri (Passkey)',
+      passkeysDesc: 'Apple Anahtar Zinciri (Face ID / Touch ID) veya tarayıcı geçiş anahtarı ekleyerek giriş ekranında şifre yazmadan tek dokunuşla oturum açabilirsiniz.',
+      passkeysNone: 'Henüz cihaz yok',
+      passkeysCount: (n) => `${n} kayıtlı cihaz`,
+      passkeysPlaceholder: (ex) => `Cihaz adı (örn. ${ex})`,
+      passkeysAddBtn: 'Bu Cihazı Ekle',
+      passkeysAdding: 'Bekleniyor...',
+      passkeysEmpty: 'Henüz kayıtlı geçiş anahtarı yok. "Bu Cihazı Ekle" butonuna tıklayıp Touch ID, Face ID veya iCloud Anahtar Zinciri ile kaydedebilirsiniz.',
+      passkeysUnsupported: 'Bu tarayıcıda Anahtar Zinciri (WebAuthn) kullanılamıyor. Paneli HTTPS üzerinden Safari veya Chrome ile açın.',
+      passkeysAddedAt: (d) => `Eklendi: ${d}`,
+      passkeysLastUsed: (d) => `Son giriş: ${d}`,
+      passkeysNeverUsed: 'Henüz giriş yapılmadı',
+      passkeysDelete: 'Sil',
+      passkeysConfirmDel: (l) => `"${l}" geçiş anahtarı silinsin mi?`,
+      passkeysSuccess: (l) => `"${l}" Anahtar Zinciri'ne kaydedildi. Artık giriş ekranında tek dokunuşla oturum açabilirsiniz.`,
+      passkeysAlready: 'Bu cihaz / Anahtar Zinciri hesabı zaten kayıtlı.',
+      passkeysCancelled: 'İşlem iptal edildi veya zaman aşımına uğradı.',
+      passkeysErr: 'Geçiş anahtarı kaydedilemedi.',
+      passkeysDelErr: 'Geçiş anahtarı silinemedi.',
+      passkeyTransports: {
+        internal: 'Dahili Biyometri',
+        hybrid: 'iPhone / QR',
+        usb: 'USB Anahtar',
+        nfc: 'NFC',
+        ble: 'Bluetooth',
+      },
+      passkeyProviders: {
+        'iCloud Keychain': 'iCloud Anahtar Zinciri',
+        'Google Password Manager': 'Google Şifre Yöneticisi',
+        '1Password': '1Password',
+        'Bitwarden': 'Bitwarden',
+        'Chrome Touch ID': 'Chrome Touch ID',
+        'Windows Hello': 'Windows Hello',
+      },
       logout: 'Çıkış Yap',
       refresh: 'Yenile',
       close: 'Kapat',
@@ -352,6 +388,42 @@
       mnavStats: 'Stats',
       mnavTrips: 'Trips',
       mnavInsights: 'Insights',
+      passkeysNav: 'Passkeys',
+      passkeysEyebrow: 'SECURITY · WEBAUTHN',
+      passkeysTitle: 'Passkeys (Face ID / Touch ID)',
+      passkeysDesc: 'Register Apple iCloud Keychain (Face ID / Touch ID) or a browser passkey to sign in with one tap — no password typing required.',
+      passkeysNone: 'No devices yet',
+      passkeysCount: (n) => `${n} registered`,
+      passkeysPlaceholder: (ex) => `Device label (e.g. ${ex})`,
+      passkeysAddBtn: 'Add This Device',
+      passkeysAdding: 'Waiting...',
+      passkeysEmpty: 'No passkeys registered yet. Click "Add This Device" to save a passkey with Touch ID, Face ID, or iCloud Keychain.',
+      passkeysUnsupported: 'WebAuthn passkeys are unavailable in this context. Open the panel over HTTPS in Safari or Chrome.',
+      passkeysAddedAt: (d) => `Added: ${d}`,
+      passkeysLastUsed: (d) => `Last sign-in: ${d}`,
+      passkeysNeverUsed: 'Never used yet',
+      passkeysDelete: 'Delete',
+      passkeysConfirmDel: (l) => `Delete passkey "${l}"?`,
+      passkeysSuccess: (l) => `"${l}" saved to your keychain. You can now sign in with one tap on the login screen.`,
+      passkeysAlready: 'This device / keychain credential is already registered.',
+      passkeysCancelled: 'Registration was cancelled or timed out.',
+      passkeysErr: 'Failed to register passkey.',
+      passkeysDelErr: 'Failed to delete passkey.',
+      passkeyTransports: {
+        internal: 'Built-in Biometrics',
+        hybrid: 'iPhone / QR',
+        usb: 'USB Key',
+        nfc: 'NFC',
+        ble: 'Bluetooth',
+      },
+      passkeyProviders: {
+        'iCloud Keychain': 'iCloud Keychain',
+        'Google Password Manager': 'Google Password Manager',
+        '1Password': '1Password',
+        'Bitwarden': 'Bitwarden',
+        'Chrome Touch ID': 'Chrome Touch ID',
+        'Windows Hello': 'Windows Hello',
+      },
       logout: 'Sign Out',
       refresh: 'Refresh',
       close: 'Close',
@@ -3107,6 +3179,227 @@
     });
   }
 
+  // ==================== PASSKEY MANAGEMENT MODAL ====================
+  function b64urlToBuf(b64url) {
+    const clean = String(b64url || '').replace(/-/g, '+').replace(/_/g, '/');
+    const pad = '='.repeat((4 - (clean.length % 4)) % 4);
+    const bin = atob(clean + pad);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+
+  function bufToB64url(buf) {
+    const bytes = new Uint8Array(buf);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function suggestDeviceLabel() {
+    const ua = (navigator.userAgent || '').toLowerCase();
+    const device = ua.includes('iphone') ? 'iPhone'
+      : ua.includes('ipad') ? 'iPad'
+      : (ua.includes('macintosh') || ua.includes('mac os')) ? 'Mac'
+      : ua.includes('windows') ? 'Windows'
+      : ua.includes('android') ? 'Android'
+      : (state.lang === 'tr' ? 'Cihazım' : 'My Device');
+    const browser = ua.includes('edg/') ? 'Edge'
+      : (ua.includes('chrome') && !ua.includes('chromium')) ? 'Chrome'
+      : ua.includes('firefox') ? 'Firefox'
+      : ua.includes('safari') ? 'Safari'
+      : (state.lang === 'tr' ? 'Tarayıcı' : 'Browser');
+    return `${device} · ${browser}`;
+  }
+
+  async function renderPasskeysModalBody(statusMsg = null, statusKind = '') {
+    const ui = t();
+    const body = document.getElementById('drawerBody');
+    const supported = Boolean(window.PublicKeyCredential && navigator.credentials?.create && window.isSecureContext);
+
+    let passkeys = [];
+    try {
+      const data = await api('/api/passkeys');
+      passkeys = Array.isArray(data.passkeys) ? data.passkeys : [];
+    } catch (e) {
+      body.innerHTML = `<div class="empty-state">${esc(ui.loadError)}: ${esc(e.message)}</div>`;
+      return;
+    }
+
+    const countText = passkeys.length === 0 ? ui.passkeysNone : ui.passkeysCount(passkeys.length);
+    const listHtml = passkeys.length === 0
+      ? `<div class="empty-state">${esc(supported ? ui.passkeysEmpty : ui.passkeysUnsupported)}</div>`
+      : passkeys.map((pk) => {
+          const trText = Array.isArray(pk.transports) && pk.transports.length > 0
+            ? pk.transports.map((tr) => ui.passkeyTransports[tr] || tr).join(' · ')
+            : 'Passkey';
+          const provLabel = pk.provider ? (ui.passkeyProviders[pk.provider] || pk.provider) : null;
+          const provBadge = provLabel ? `<span class="pk-pill provider">${esc(provLabel)}</span>` : '';
+          const userBadge = pk.username ? `<span class="pk-pill">@${esc(pk.username)}</span>` : '';
+          const lastUsed = pk.last_used_at ? ui.passkeysLastUsed(fmtDateTime(pk.last_used_at)) : ui.passkeysNeverUsed;
+          return `
+            <div class="pk-row">
+              <div class="pk-row-main">
+                <div class="pk-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="8.5" cy="14.5" r="4.5" />
+                    <path d="M12 11.5L21 2.5" />
+                    <path d="M17.5 6l2.5 2.5" />
+                  </svg>
+                </div>
+                <div class="pk-meta">
+                  <div class="pk-title">
+                    <span>${esc(pk.label)}</span>
+                    ${userBadge}
+                    ${provBadge}
+                  </div>
+                  <div class="pk-sub">${esc(trText)} · ${esc(ui.passkeysAddedAt(fmtDateTime(pk.created_at)))} · ${esc(lastUsed)}</div>
+                </div>
+              </div>
+              <button type="button" class="pk-del-btn" data-pk-del="${esc(pk.id)}" data-pk-label="${esc(pk.label)}">${esc(ui.passkeysDelete)}</button>
+            </div>
+          `;
+        }).join('');
+
+    body.innerHTML = `
+      <div class="pk-summary-bar">
+        <p class="pk-desc">${esc(ui.passkeysDesc)}</p>
+        <span class="pk-count-pill">${esc(countText)}</span>
+      </div>
+      <form id="pkRegisterForm" class="pk-form">
+        <input id="pkLabelInput" class="pk-input" type="text" maxlength="80" placeholder="${esc(ui.passkeysPlaceholder(suggestDeviceLabel()))}" ${supported ? '' : 'disabled'} />
+        <button id="pkAddBtn" type="submit" class="pk-add-btn" ${supported ? '' : 'disabled'}>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>${esc(ui.passkeysAddBtn)}</span>
+        </button>
+      </form>
+      <div id="pkStatusMsg" class="pk-status ${statusKind}">${statusMsg ? esc(statusMsg) : ''}</div>
+      <div class="pk-list">${listHtml}</div>
+    `;
+
+    document.getElementById('pkRegisterForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supported) return;
+      const addBtn = document.getElementById('pkAddBtn');
+      const labelInput = document.getElementById('pkLabelInput');
+      const statusEl = document.getElementById('pkStatusMsg');
+      statusEl.className = 'pk-status';
+      statusEl.textContent = '';
+      addBtn.disabled = true;
+      addBtn.querySelector('span').textContent = ui.passkeysAdding;
+
+      try {
+        const optRes = await fetch('/api/passkeys/register/options', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+        });
+        const optData = await optRes.json().catch(() => ({}));
+        if (!optRes.ok || !optData.ok) {
+          statusEl.textContent = optData.message || ui.passkeysErr;
+          statusEl.className = 'pk-status err';
+          return;
+        }
+
+        const pk = optData.publicKey;
+        const publicKey = {
+          ...pk,
+          challenge: b64urlToBuf(pk.challenge),
+          user: { ...pk.user, id: b64urlToBuf(pk.user.id) },
+          excludeCredentials: (pk.excludeCredentials || []).map((c) => ({
+            ...c,
+            id: b64urlToBuf(c.id),
+          })),
+        };
+
+        const cred = await navigator.credentials.create({ publicKey });
+        if (!cred) return;
+
+        const transports = typeof cred.response.getTransports === 'function'
+          ? cred.response.getTransports()
+          : [];
+        const label = (labelInput?.value || '').trim() || suggestDeviceLabel();
+
+        const verRes = await fetch('/api/passkeys/register/verify', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            challengeId: optData.challengeId,
+            label,
+            credential: {
+              id: cred.id,
+              rawId: bufToB64url(cred.rawId),
+              type: cred.type,
+              response: {
+                clientDataJSON: bufToB64url(cred.response.clientDataJSON),
+                attestationObject: bufToB64url(cred.response.attestationObject),
+                transports,
+              },
+            },
+          }),
+        });
+        const verData = await verRes.json().catch(() => ({}));
+        if (!verRes.ok || !verData.ok) {
+          statusEl.textContent = verData.code === 'already_registered'
+            ? ui.passkeysAlready
+            : (verData.message || ui.passkeysErr);
+          statusEl.className = 'pk-status err';
+          return;
+        }
+
+        await renderPasskeysModalBody(ui.passkeysSuccess(verData.passkey?.label || label), 'ok');
+      } catch (err) {
+        if (err?.name === 'InvalidStateError') {
+          statusEl.textContent = ui.passkeysAlready;
+        } else if (err?.name === 'NotAllowedError') {
+          statusEl.textContent = ui.passkeysCancelled;
+        } else {
+          statusEl.textContent = ui.passkeysErr;
+        }
+        statusEl.className = 'pk-status err';
+      } finally {
+        const b = document.getElementById('pkAddBtn');
+        if (b) {
+          b.disabled = !supported;
+          const sp = b.querySelector('span');
+          if (sp) sp.textContent = ui.passkeysAddBtn;
+        }
+      }
+    });
+
+    body.querySelectorAll('[data-pk-del]').forEach((delBtn) => {
+      delBtn.addEventListener('click', async () => {
+        const id = delBtn.dataset.pkDel;
+        const label = delBtn.dataset.pkLabel || 'Passkey';
+        if (!confirm(ui.passkeysConfirmDel(label))) return;
+        delBtn.disabled = true;
+        try {
+          const res = await fetch(`/api/passkeys/${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+            credentials: 'same-origin',
+          });
+          if (!res.ok) {
+            alert(ui.passkeysDelErr);
+            delBtn.disabled = false;
+            return;
+          }
+          await renderPasskeysModalBody();
+        } catch {
+          alert(ui.passkeysDelErr);
+          delBtn.disabled = false;
+        }
+      });
+    });
+  }
+
+  async function openPasskeysModal() {
+    const ui = t();
+    openDrawer(ui.passkeysEyebrow, ui.passkeysTitle);
+    document.getElementById('drawerBody').innerHTML = `<div class="loading-state">${esc(ui.loading)}</div>`;
+    await renderPasskeysModalBody();
+  }
+
   async function doLogout() {
     await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' });
     window.location.href = '/login';
@@ -3134,6 +3427,8 @@
     document.getElementById('drawerClose')?.addEventListener('click', closeDrawer);
     document.getElementById('drawerBackdrop')?.addEventListener('click', closeDrawer);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+    document.getElementById('passkeysBtnDesktop')?.addEventListener('click', openPasskeysModal);
+    document.getElementById('passkeysBtnTop')?.addEventListener('click', openPasskeysModal);
     document.getElementById('logoutBtnDesktop')?.addEventListener('click', doLogout);
     document.getElementById('logoutBtnMobile')?.addEventListener('click', doLogout);
 

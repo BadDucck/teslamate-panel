@@ -16,6 +16,7 @@ export MQTT_NAMESPACE="$(jq -r '.mqtt_namespace // ""' "$OPTIONS")"
 export PANEL_USER="$(jq -r '.panel_user // ""' "$OPTIONS")"
 export PANEL_PASS="$(jq -r '.panel_pass // ""' "$OPTIONS")"
 export HA_API_TOKEN="$(jq -r '.ha_api_token // ""' "$OPTIONS")"
+export PUBLIC_BASE_URL="$(jq -r '.public_base_url // ""' "$OPTIONS")"
 export TZ="$(jq -r '.tz // "Europe/Istanbul"' "$OPTIONS")"
 
 exec /usr/local/bin/teslamate-panel

@@ -9,7 +9,7 @@
   <link rel="manifest" href="/static/manifest.json">
   <title>Panel for TeslaMate</title>
   <link rel="stylesheet" href="/static/vendor/leaflet.min.css">
-  <link rel="stylesheet" href="/static/app.css?v=8">
+  <link rel="stylesheet" href="/static/app.css?v=9">
 </head>
 <body>
   <div class="app-shell">
@@ -55,6 +55,10 @@
       </nav>
 
       <div class="sidebar-footer">
+        <button class="ghost-btn" id="passkeysBtnDesktop">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="14.5" r="4.5"/><path d="M12 11.5L21 2.5"/><path d="M17.5 6l2.5 2.5"/><path d="M15 8.5l2 2"/></svg>
+          <span data-i18n="passkeysNav">Geçiş Anahtarları</span>
+        </button>
         <button class="ghost-btn" id="logoutBtnDesktop">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           <span data-i18n="logout">Çıkış Yap</span>
@@ -71,6 +75,9 @@
             <button type="button" class="lang-btn" data-lang="tr">TR</button>
             <button type="button" class="lang-btn" data-lang="en">EN</button>
           </div>
+          <button class="icon-btn" id="passkeysBtnTop" title="Geçiş Anahtarları (Passkey)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="14.5" r="4.5"/><path d="M12 11.5L21 2.5"/><path d="M17.5 6l2.5 2.5"/><path d="M15 8.5l2 2"/></svg>
+          </button>
           <button class="icon-btn" id="refreshBtn" title="Yenile">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
           </button>
@@ -142,6 +149,6 @@
 
   <script src="/static/vendor/chart.umd.min.js"></script>
   <script src="/static/vendor/leaflet.min.js"></script>
-  <script src="/static/app.js?v=9"></script>
+  <script src="/static/app.js?v=10"></script>
 </body>
 </html>
